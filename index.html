@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-motion="active">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080e17">
+  <meta name="description" content="黄正豪的求职作品集，收录 VR 虚拟仿真、三维建模与 Unity 交互开发案例。">
+  <title>黄正豪 · 三维美术与 VR 交互作品集</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="motion.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="motion.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top" aria-label="黄正豪 · 首页">
+        <span class="brand-mark" aria-hidden="true">HZ</span>
+        <span class="brand-name">黄正豪<span>HUANG ZHENGHAO</span></span>
+      </a>
+      <nav class="site-nav" id="navigation" aria-label="主导航">
+        <a href="#work">项目</a>
+        <a href="#practice">经历</a>
+        <a href="#skills">技能</a>
+        <a href="#awards">荣誉</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <div class="header-actions">
+        <button class="nav-button" id="motion-toggle" type="button" hidden>
+          <span class="motion-icon" aria-hidden="true"></span><span id="motion-label">暂停动效</span>
+        </button>
+        <a class="resume-link" href="resume.pdf" download="黄正豪-个人简历.pdf">简历 <span>PDF</span></a>
+        <button class="nav-button menu-button" id="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" hidden>菜单</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title" data-scene="film">
+      <div class="hero-screen" id="hero-screen" aria-hidden="true">
+        <div class="scene is-visible" data-id="under-the-fuze" data-style="film">
+          <img class="scene-media" id="hero-poster" src="img/fuze-environment.webp" alt="" width="1280" height="720" fetchpriority="high">
+          <video id="hero-film" class="scene-media hero-film" poster="img/fuze-environment.webp" data-src="video/fuze-environment.mp4" muted loop playsinline preload="none"></video>
+        </div>
+        <span class="hero-seam"></span>
+      </div>
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow intro-label">Portfolio <span></span> 虚拟现实技术</p>
+          <h1 id="hero-title">黄<span>正豪</span></h1>
+          <p class="hero-subtitle">三维美术 <b>/</b> VR 虚拟仿真 <b>/</b> 交互开发</p>
+          <p class="hero-intro">沈阳理工大学虚拟现实技术专业 2027 届应届生。深耕 VR / 虚拟仿真领域，具备扎实的 Maya、Blender 建模能力与 Unity、UE5 开发基础，熟悉从模型搭建到交互开发的全流程，对项目落地细节有独到经验。</p>
+          <ul class="identity-tags" aria-label="个人信息">
+            <li>沈阳理工大学</li><li>2027 届</li><li>辽宁 · 沈阳</li><li class="availability">求职中</li>
+          </ul>
+          <div class="button-row">
+            <a class="button primary" href="#work">查看精选项目</a>
+            <a class="button secondary" href="#contact">联系我</a>
+          </div>
+        </div>
+        <div class="hero-dock">
+          <div class="scene-tabs" id="scene-tabs" role="tablist" aria-label="首屏项目切换"></div>
+          <div class="scene-info" id="scene-info" role="tabpanel" aria-labelledby="tab-under-the-fuze">
+            <p id="scene-type">VR 第一人称 · 参赛版</p>
+            <a href="#project-under-the-fuze" data-project="under-the-fuze" id="scene-link">查看《引信之下》</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="work" aria-labelledby="work-title">
+      <div class="section-title reveal">
+        <h2 id="work-title">精选项目<span>.</span></h2>
+        <p>按投递方向查看案例，点开即可看到我的分工和演示。</p>
+      </div>
+      <div class="filters featured-filters" id="featured-filters" role="group" aria-label="按投递方向排列精选项目"></div>
+      <div class="selected-grid" id="selected-grid"></div>
+    </section>
+
+    <section class="section archive-section" id="archive" aria-labelledby="archive-title">
+      <div class="wrap">
+        <div class="section-title reveal">
+          <h2 id="archive-title">作品档案<span>.</span></h2>
+          <p>按方向查看三维建模、实时开发、VR 与动画练习。</p>
+        </div>
+        <div class="archive-toolbar">
+          <div class="filters" id="filters" role="group" aria-label="按方向筛选作品"></div>
+          <p id="archive-count" class="count" role="status"></p>
+        </div>
+        <div class="archive-grid" id="archive-grid"></div>
+        <button class="button secondary archive-more" id="archive-more" type="button" aria-controls="archive-grid" aria-expanded="false" hidden>展开全部作品</button>
+      </div>
+    </section>
+
+    <section class="section wrap practice-layout" id="practice" aria-labelledby="practice-title">
+      <div class="section-title stacked reveal">
+        <h2 id="practice-title">项目与实践<span>.</span></h2>
+        <p>实习、校企项目与社会实践，按开始时间从近到远排列。</p>
+        <a class="text-link" href="resume.pdf" download="黄正豪-个人简历.pdf">下载完整简历</a>
+      </div>
+      <ol class="practice-list" id="practice-list" role="list" aria-label="项目与实践时间轴"></ol>
+    </section>
+
+    <section class="section skills-section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <div class="section-title reveal">
+          <h2 id="skills-title">技能<span>.</span></h2>
+          <p>从模型搭建、材质与动画，到引擎里的交互实现。</p>
+        </div>
+        <div class="skills-grid">
+          <div class="skill reveal"><h3>三维建模</h3><p>Maya · Blender · 3ds Max</p><p>模型搭建、拓扑与烘焙</p></div>
+          <div class="skill reveal"><h3>材质与渲染</h3><p>Substance 3D Painter · Marmoset Toolbag</p><p>PBR 材质、植被与毛发</p></div>
+          <div class="skill reveal"><h3>实时引擎</h3><p>Unity · C# · UE5 基础</p><p>场景搭建、VR 交互与虚拟仿真</p></div>
+          <div class="skill reveal"><h3>动画与协作</h3><p>骨骼绑定 · IK · Animator</p><p>ComfyUI、SD 工作流与 Git</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="awards" aria-labelledby="awards-title">
+      <div class="section-title reveal">
+        <h2 id="awards-title">荣誉与证书<span>.</span></h2>
+        <p>点击卡片查看竞赛证书原件和实践活动证明。</p>
+      </div>
+      <div class="awards-toolbar">
+        <div class="award-filters" id="award-filters" role="group" aria-label="按类型筛选证书与获奖记录"></div>
+        <p class="count" id="award-count" role="status"></p>
+      </div>
+      <div class="awards-grid" id="awards-list"></div>
+      <button class="button secondary award-more" id="award-more" type="button"
+        aria-controls="awards-list" aria-expanded="false" hidden>查看全部证书</button>
+    </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div class="reveal">
+          <p class="eyebrow"><span></span> 2027 届 · 沈阳理工大学</p>
+          <h2 id="contact-title">联系黄正豪<span>.</span></h2>
+          <p>求职方向 · VR 开发 / 三维建模 / 虚拟仿真</p>
+        </div>
+        <div class="contact-actions reveal">
+          <a class="contact-line" href="mailto:3360885586@qq.com"><span>邮箱</span><strong>3360885586@qq.com</strong></a>
+          <a class="contact-line" href="tel:+8613988391091"><span>电话</span><strong>139 8839 1091</strong></a>
+          <a class="button primary" href="resume.pdf" download="黄正豪-个人简历.pdf">下载简历 PDF</a>
+        </div>
+      </div>
+    </section>
+    <noscript><p class="wrap no-script">启用 JavaScript 后可查看完整项目、视频和证书。</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner"><span>黄正豪 · 求职作品集</span><a href="#top">回到顶部</a></div>
+  </footer>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <span id="detail-label">项目详情</span>
+      <form method="dialog"><button class="detail-close" type="submit" aria-label="关闭详情" autofocus>×</button></form>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </dialog>
+</body>
+</html>
