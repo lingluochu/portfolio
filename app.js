@@ -1,5 +1,5 @@
 (() => {
-  const { projects, featured, hero: preview, journeys, awards } = window.portfolio;
+  const { projects, featured, journeys, awards } = window.portfolio;
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const byId = new Map(projects.map(project => [project.id, project]));
   const entries = new Map([
@@ -34,160 +34,213 @@
   }
 
   const hero = $('.hero');
-  const screen = $('#hero-screen');
-  const tabs = $('#scene-tabs');
-  const info = $('#scene-info');
-  const sceneLink = $('#scene-link');
-  let activeScene = 0;
-  const scenes = preview.map((entry, index) => {
-    if (index === 0) return $('.scene', screen);
-    const scene = element('div', 'scene');
-    scene.dataset.id = entry.id;
-    scene.dataset.style = entry.style;
-    scene.append(image(byId.get(entry.id).cover, '', 'scene-media'));
-    screen.prepend(scene);
-    return scene;
-  });
+  const pictures = [...hero.querySelectorAll('.hero-image')];
+  const backgrounds = [...hero.querySelectorAll('#scene-tabs button')];
+  const teaser = $('#scene-link');
+  const film = $('#hero-film');
+  const choices = {
+    unity: [
+      ['under-the-fuze','引信之下','VR 毕业设计 · 全国三等奖'],
+      ['jinggangshan','八角楼前薯香暖','井冈山 · VR 场景复现'],
+      ['spatial-puzzle','空间解谜 Demo','Unity · 交互原型'],
+    ],
+    art: [
+      ['industrial-robot','东大思政 MR','工业机械臂 · PBR 材质'],
+      ['tea-exhibition','非遗制茶文化展馆','三维建模 · 空间设计'],
+      ['fire-animation','固多金防火动画','三维动画 · 场景制作'],
+    ],
+  };
+  let current = 0;
+  let direction = featured.find(f => f.id === new URLSearchParams(location.search).get('focus')) || featured[0];
 
-  const sceneTabs = preview.map((entry, index) => {
-    const project = byId.get(entry.id);
-    const button = element('button', 'scene-tab');
-    const title = (entry.title || project.title).replace(/[《》]/g, '');
-    button.append(image(project.cover), element('strong', '', title));
-    button.type = 'button';
-    button.id = 'tab-' + entry.id;
-    button.dataset.style = entry.style;
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-controls', 'scene-info');
-    button.addEventListener('click', () => selectScene(index));
-    return button;
-  });
-  tabs.append(...sceneTabs);
-
-  function selectScene(index) {
-    const previous = activeScene;
-    activeScene = index;
-    const entry = preview[index];
-    const title = (entry.title || byId.get(entry.id).title).replace(/^《|》$/g, '');
-    hero.dataset.scene = entry.style;
-    info.setAttribute('aria-labelledby', sceneTabs[index].id);
-    $('#scene-type').textContent = entry.label;
-    sceneLink.textContent = title;
-    sceneLink.setAttribute('aria-label', '查看项目详情 · ' + title);
-    sceneLink.href = '#project-' + entry.id;
-    scenes.forEach((scene, i) => scene.classList.toggle('is-visible', i === index));
-    sceneTabs.forEach((tab, i) => {
-      tab.setAttribute('aria-selected', String(i === index));
-      tab.tabIndex = i === index ? 0 : -1;
+  function showPreview() {
+    const [id, title, note] = choices[direction.id][current];
+    const item = byId.get(id);
+    const video = item.media.find(m => m.type === 'vid');
+    const poster = $('#hero-poster');
+    const src = video?.src || '';
+    if (film.dataset.src !== src) {
+      film.pause();
+      film.classList.remove('ready');
+      film.removeAttribute('src');
+      film.load();
+      film.dataset.src = src;
+    }
+    poster.src = item.cover;
+    teaser.hash = 'project-' + item.id;
+    teaser.toggleAttribute('data-demo', !!video);
+    teaser.setAttribute('aria-label', (video ? '播放演示，' : '查看项目，') + item.title);
+    $('.teaser-play use').setAttribute('href', video ? '#play' : '#diagonal');
+    $('#teaser-title').textContent = title;
+    $('#teaser-meta').textContent = video ? '项目实录' : '作品推荐';
+    $('#teaser-note').textContent = note;
+    hero.dispatchEvent(new Event('portfolio:preview'));
+  }
+  function changeScene(index) {
+    if (current === index) return;
+    const previous = current;
+    current = index;
+    hero.dataset.world = pictures[index].dataset.art;
+    pictures.forEach((picture, i) => picture.classList.toggle('is-visible', i === index));
+    backgrounds.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    showPreview();
+    hero.dispatchEvent(new CustomEvent('refract:world', {detail:{ index, previous }}));
+  }
+  backgrounds.forEach((button, i) => {
+    button.addEventListener('click', () => changeScene(i));
+    button.addEventListener('keydown', event => {
+      const n = backgrounds.length;
+      const next = { ArrowLeft:(i+n-1)%n, ArrowRight:(i+1)%n, Home:0, End:n-1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      backgrounds[next].focus({preventScroll:true});
+      changeScene(next);
     });
-    if (previous !== index) {
-      hero.dispatchEvent(new CustomEvent('portfolio:scene', { detail: {
-        from: scenes[previous], to: scenes[index], direction: index > previous ? 1 : -1,
-      } }));
-    }
-  }
-  tabs.addEventListener('keydown', event => {
-    let target;
-    if (event.key === 'ArrowRight') target = (activeScene + 1) % scenes.length;
-    else if (event.key === 'ArrowLeft') target = (activeScene + scenes.length - 1) % scenes.length;
-    else if (event.key === 'Home') target = 0;
-    else if (event.key === 'End') target = scenes.length - 1;
-    else return;
-    event.preventDefault();
-    selectScene(target);
-    sceneTabs[target].focus();
   });
 
-  function card(project, selected = false) {
-    const link = linkTo('project-' + project.id, 'project-card reveal');
-    link.dataset.id = project.id;
+  function icon(id) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.setAttribute('class','icon');
+    svg.setAttribute('aria-hidden','true');
+    svg.append(use);
+    return svg;
+  }
+
+  function card(project, expandedCopy = false) {
+    const article = element('article', 'project-card reveal');
+    article.dataset.id = project.id;
+    const link = linkTo('project-' + project.id, 'project-link');
     const art = element('div', 'card-art');
-    art.append(image(project.cover));
-    const copy = element('div', 'card-copy');
-    copy.append(
-      element('p', 'card-meta', project.context || project.tech.slice(0, 2).join(' · ')),
-      element('h3', 'card-title', project.title),
-    );
-    if (selected) copy.append(element('p', 'card-summary', project.desc));
-    const preview = selected && project.media.find(item => item.previewSeconds);
-    const action = preview ? '查看详情 · ' + preview.previewSeconds + ' 秒演示' : '查看详情';
-    copy.append(element('span', 'card-link', action));
-    link.append(art, copy);
-    return link;
-  }
-  const featuredGrid = $('#selected-grid');
-  const subtitle = $('.hero-subtitle');
-  const fields = Array.from(subtitle.children);
-  const directionButtons = featured.map(({ name }, index) => {
-    const button = element('button', 'filter', name);
-    button.type = 'button';
-    button.setAttribute('aria-controls', 'selected-grid archive-grid');
-    button.addEventListener('click', () => showDirection(index));
-    return button;
-  });
-  $('#featured-filters').append(...directionButtons);
-
-  function showDirection(index, animate = true) {
-    const { id, ids, scene } = featured[index];
-    subtitle.replaceChildren(...(id === 'art' ? [...fields].reverse() : fields));
-    for (const intro of hero.querySelectorAll('.hero-intro')) intro.hidden = intro.dataset.focus !== id;
-    selectScene(preview.findIndex(entry => entry.id === scene));
-    if (animate && /^https?:$/.test(location.protocol)) {
-      const url = new URL(location.href);
-      url.searchParams.set('focus', id);
-      history.replaceState(history.state, '', url);
+    const cover = image(project.cover);
+    art.append(cover);
+    if (project.id === 'industrial-robot' || project.id === 'spring-poster') {
+      art.classList.add('paired-art');
+      art.append(image(project.media[1].src));
     }
-    featuredGrid.replaceChildren(...ids.map(id => card(byId.get(id), true)));
-    directionButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    archives = projects.filter(project => !ids.includes(project.id));
-    renderArchive();
-    if (animate) featuredGrid.dispatchEvent(new Event('portfolio:featured'));
+    const copy = element('div', 'card-copy');
+    const tags = element('div', 'card-meta');
+    tags.append(...project.tech.slice(0, 3).map(tool => element('span', '', tool)));
+    const title = element('h3', 'card-title', project.title);
+    title.append(icon('diagonal'));
+    copy.append(tags, title);
+    if (expandedCopy) copy.append(element('p', 'card-summary', project.desc));
+    link.append(art, copy);
+    article.append(link);
+    const video = project.media.find(m => m.type === 'vid');
+    if (video) {
+      const direct = linkTo('project-' + project.id, 'quick-play');
+      direct.dataset.demo = '';
+      direct.setAttribute('aria-label', '播放' + project.title + '演示视频');
+      direct.append(icon('play'), element('span','', video.previewSeconds ? '00:' + String(video.previewSeconds).padStart(2, '0') : '播放演示'));
+      article.append(direct);
+    }
+    return article;
   }
 
   const groupSets = [
-    ['全部', []], ['VR / MR', ['vr']], ['三维资产', ['3d']], ['Unity', ['unity']],
+    ['精选', []], ['全部', []], ['Unity', ['unity']], ['VR / MR', ['vr']], ['三维美术', ['3d']],
     ['动画', ['animation']], ['其他实践', ['ai','other']],
   ];
-  let archives;
+  const featuredGrid = $('#selected-grid');
   const archiveGrid = $('#archive-grid');
-  const filters = $('#filters');
   const more = $('#archive-more');
-  const defaultCount = 8;
+  const filters = $('#filters');
   let group = 0;
-  let expanded = false;
-
+  const perPage = direction.ids.length;
+  const matches = (project, i) => i === 0 ? direction.ids.includes(project.id) : i === 1 || project.groups.some(key => groupSets[i][1].includes(key));
+  const directionButtons = featured.map(item => {
+    const button = element('button', 'role-button', item.name);
+    button.type = 'button';
+    button.setAttribute('aria-controls','selected-grid archive-grid');
+    button.addEventListener('click', () => {
+      if (direction === item && !group) return;
+      direction = item;
+      group = 0;
+      const url = new URL(location.href);
+      url.searchParams.set('focus', item.id);
+      try { history.replaceState(history.state, '', url); } catch { /* Local files may restrict URL changes. */ }
+      showDirection();
+    });
+    return button;
+  });
+  $('#featured-filters').append(...directionButtons);
   const filterButtons = groupSets.map(([name], index) => {
     const button = element('button', 'filter', name);
     button.type = 'button';
+    button.setAttribute('aria-controls','selected-grid archive-grid');
+    button.append(element('span','filter-count', String(projects.filter(p => matches(p, index)).length)));
     button.addEventListener('click', () => {
+      if (group === index) return;
       group = index;
-      expanded = false;
-      renderArchive(true);
+      renderWorks();
     });
     return button;
   });
   filters.append(...filterButtons);
-  more.addEventListener('click', () => {
-    expanded = !expanded;
-    renderArchive(true);
-    if (!expanded && more.getBoundingClientRect().top < 72) more.scrollIntoView({ block:'nearest' });
-  });
 
-  function renderArchive(animate = false) {
-    const tags = groupSets[group][1];
-    const matches = tags.length ? archives.filter(project => tags.some(tag => project.groups.includes(tag))) : archives;
-    const visible = expanded ? matches : matches.slice(0, defaultCount);
-    archiveGrid.replaceChildren(...visible.map(project => card(project)));
-    filterButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === group)));
-    $('#archive-count').textContent = '显示 ' + visible.length + ' / ' + matches.length + ' 件作品';
-    more.hidden = matches.length <= defaultCount;
-    more.textContent = expanded ? '收起作品' : '展开全部作品';
-    more.setAttribute('aria-expanded', String(expanded));
-    if (animate) archiveGrid.dispatchEvent(new Event('portfolio:archive'));
+  function renderWorks(animate = true, keepFirst = false) {
+    const order = [...direction.ids.map(id => byId.get(id)), ...projects.filter(p => !direction.ids.includes(p.id))];
+    const results = order.filter(p => matches(p, group));
+    const count = results.length;
+    const showAll = group === 1;
+    if (!keepFirst) featuredGrid.replaceChildren(...results.slice(0, perPage).map(p => card(p, true)));
+    archiveGrid.replaceChildren(...results.slice(perPage).map(p => card(p)));
+    filterButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === group)));
+    $('#archive-count').textContent = group ? '共 ' + count + ' 件作品' : '精选 ' + perPage + ' / ' + projects.length;
+    more.hidden = group > 1;
+    more.textContent = showAll ? '收起作品' : '查看全部 ' + projects.length + ' 件作品';
+    more.setAttribute('aria-expanded', String(showAll));
+    if (animate) (keepFirst ? archiveGrid : featuredGrid).dispatchEvent(new Event(keepFirst ? 'portfolio:archive' : 'portfolio:featured'));
   }
-  const focus = new URLSearchParams(location.search).get('focus');
-  showDirection(Math.max(0, featured.findIndex(group => group.id === focus)), false);
 
+  more.addEventListener('click', () => {
+    group = group === 1 ? 0 : 1;
+    renderWorks(true, true);
+    if (group === 0) {
+      more.scrollIntoView({block:'center', behavior:'instant'});
+    } else {
+      const first = $('a', archiveGrid);
+      first?.focus({preventScroll:true});
+      first?.scrollIntoView({block:'nearest'});
+    }
+  });
+  function showDirection(animate = true) {
+    const art = direction.id === 'art';
+    $('#role-title').textContent = art ? '三维建模' : 'Unity 交互开发';
+    $('#role-subtitle').textContent = art ? '与场景设计' : '与三维美术';
+    $('#intro-focus').textContent = art ? '用 Maya 和 Blender 建模，在 Unity 中完成场景搭建。' :
+      '我用 Unity 开发 VR 交互，用 Maya 和 Blender 制作三维模型。';
+    directionButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(featured[i] === direction)));
+    if (current) changeScene(0);
+    else showPreview();
+    renderWorks(animate);
+  }
+  showDirection(false);
+
+  const copyEmail = $('#copy-mail');
+  let resetCopy;
+  copyEmail.addEventListener('click', async () => {
+    const address = $('.contact-line strong');
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      copyEmail.textContent = '已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      copyEmail.textContent = copied ? '已复制' : '请手动复制';
+      if (copied) selection.removeAllRanges();
+    }
+    clearTimeout(resetCopy);
+    resetCopy = setTimeout(() => { copyEmail.textContent = '复制邮箱'; }, 2500);
+  });
   const practiceList = $('#practice-list');
   journeys.forEach((experience, index) => {
     const step = element('li', 'practice-step');
@@ -269,7 +322,7 @@
   ];
   const awardMore = $('#award-more');
   const awardCount = $('#award-count');
-  const awardPreviewLimit = 3;
+  const awardPreviewLimit = 4;
   let awardGroup = 0;
   let awardsExpanded = false;
   const awardButtons = awardGroups.map(([name], index) => {
@@ -419,7 +472,7 @@
 
     const award = awards.find(item => item.project === project.id);
     const facts = element('dl', 'detail-facts');
-    for (const [label, description] of [['我的分工', project.role], [award ? '团队成果' : '展示成果', project.result]]) {
+    for (const [label, description] of [['我的分工', project.role], [award ? '获奖情况' : '展示成果', project.result]]) {
       if (!description) continue;
       const fact = element('div', 'detail-fact');
       fact.append(element('dt', '', label), element('dd', '', description));
@@ -539,6 +592,10 @@
       history.pushState({ portfolioEntry:true }, '', link.hash);
     }
     applyRoute();
+    if (link.hasAttribute('data-demo')) {
+      $('#detail-label').textContent = $('#detail-title').textContent + ' · 项目实录';
+      $('.detail-showcase', dialog)?.click();
+    }
   });
 
   dialog.addEventListener('close', () => {
