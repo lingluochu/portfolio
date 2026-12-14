@@ -2,34 +2,52 @@ window.portfolio = {
   "hero": [
     {
       "id": "under-the-fuze",
-      "label": "VR 第一人称 · 参赛版",
+      "label": "VR 毕业设计 · 全国总决赛三等奖",
       "art": "video/fuze-environment.mp4",
       "style": "film"
     },
     {
       "id": "industrial-robot",
       "title": "东大思政 MR",
-      "label": "三维资产 · PBR 材质",
+      "label": "工业机械臂 · PBR 材质",
       "style": "model"
     },
     {
       "id": "jinggangshan",
-      "label": "Unity · VR 交互",
+      "label": "井冈山 · Unity 场景与 VR 交互",
       "style": "courtyard"
     }
   ],
   "featured": [
-    "spatial-puzzle",
-    "jinggangshan",
-    "under-the-fuze",
-    "industrial-robot"
+    {
+      "id": "unity",
+      "name": "Unity / VR 开发",
+      "scene": "under-the-fuze",
+      "ids": [
+        "spatial-puzzle",
+        "jinggangshan",
+        "under-the-fuze",
+        "shenyang-lab"
+      ]
+    },
+    {
+      "id": "art",
+      "name": "三维美术",
+      "scene": "industrial-robot",
+      "ids": [
+        "industrial-robot",
+        "tea-exhibition",
+        "fire-animation",
+        "pbr-lantern"
+      ]
+    }
   ],
   "projects": [
     {
       "id": "under-the-fuze",
       "title": "引信之下",
-      "desc": "从第一人称视角进入毕业设计的虚拟场景，查看空间布局、视觉提示与手柄反馈。",
-      "context": "毕业设计 · VR 体验",
+      "desc": "以第一人称视角走进户外场景，对比数字人绿幕素材和导入 VR 场景后的效果。",
+      "context": "VR 毕业设计 · 全国总决赛三等奖",
       "tech": [
         "VR",
         "场景呈现",
@@ -80,6 +98,7 @@ window.portfolio = {
       "title": "东大思政 MR · 工业机械臂",
       "desc": "从结构搭建到 PBR 材质，展示 MR 项目中工业机械臂的两版资产。",
       "tech": [
+        "Maya",
         "MR",
         "Substance Painter",
         "UV"
@@ -242,18 +261,24 @@ window.portfolio = {
     {
       "id": "fire-animation",
       "title": "固多金防火动画",
-      "desc": "三期独立制作，从项目片头、灭火装置演示到螺母部件拆解与组装。",
+      "desc": "用三维动画展示灭火装置和螺母部件的运动，让观众看清零件之间的配合。",
       "tech": [
         "三维动画",
         "场景",
         "水体"
       ],
-      "cover": "img/anim-guduojin.jpg",
+      "cover": "img/guduojin-showcase.webp",
       "groups": [
         "animation",
         "3d"
       ],
       "media": [
+        {
+          "type": "img",
+          "src": "img/guduojin-showcase.webp",
+          "cap": "固多金 · 动画成片截图",
+          "tab": "成片截图"
+        },
         {
           "type": "img",
           "src": "img/anim-guduojin.jpg",
@@ -265,24 +290,31 @@ window.portfolio = {
           "cap": "防火动画演示"
         }
       ],
-      "role": "分三期独立完成动画制作，涵盖片头、灭火装置演示和螺母部件拆解与组装。",
-      "context": "2025.06–2025.12 · 三期动画制作"
+      "role": "独立完成三期动画制作。",
+      "context": "2025.06–2025.12 · 三维动画",
+      "result": "项目片头、灭火装置演示、螺母拆解与组装三部动画。"
     },
     {
       "id": "shenyang-lab",
       "title": "天玛智控 · 智能开采技术可视化营销平台",
-      "desc": "使用 Unity 开发人物移动、动态 UI、场景首页和收藏夹交互。",
+      "desc": "用 Unity 开发人物移动、首页交互与动态界面，让用户在浏览场景时可以收藏内容。",
       "tech": [
         "Unity",
         "三维",
         "动画"
       ],
-      "cover": "img/sy-project.jpg",
+      "cover": "img/shenyang-platform.webp",
       "groups": [
         "3d",
         "unity"
       ],
       "media": [
+        {
+          "type": "img",
+          "src": "img/shenyang-platform.webp",
+          "cap": "天玛智控 · 平台运行画面",
+          "tab": "运行画面"
+        },
         {
           "type": "img",
           "src": "img/sy-project.jpg",
@@ -305,7 +337,8 @@ window.portfolio = {
         }
       ],
       "context": "2025.04 · 沈阳创新设计研究院有限公司",
-      "role": "负责人物移动与动画、动态 UI、首页交互，以及收藏夹动态添加和存储库实时更新。"
+      "role": "负责人物移动与动画、动态 UI、首页交互，以及收藏夹动态添加和存储库实时更新。",
+      "result": "可运行的交互场景，支持动态添加收藏内容和实时更新存储库。"
     },
     {
       "id": "industrial-assets",
@@ -338,27 +371,34 @@ window.portfolio = {
     },
     {
       "id": "tea-exhibition",
-      "title": "3D 设计基础 · 非遗制茶文化展馆",
-      "desc": "三维空间与场景搭建课程作品：展厅布局、展板 / 触控屏 / 灯光陈列，附设计图与白模过程。",
+      "title": "非遗制茶文化展馆",
+      "desc": "围绕制茶文化安排展厅布局，用展板、触控屏和灯光引导参观路线。",
       "tech": [
         "3D 建模",
         "场景设计",
         "空间构成"
       ],
-      "cover": "img/3d-hall.jpg",
+      "cover": "img/tea-gallery.webp",
       "groups": [
         "3d"
       ],
       "media": [
         {
           "type": "img",
+          "src": "img/tea-gallery.webp",
+          "cap": "非遗制茶文化展馆 · 展厅内景",
+          "tab": "展厅内景"
+        },
+        {
+          "type": "img",
           "src": "img/3d-hall.jpg",
-          "cap": "非遗制茶文化展馆 · 最终展示"
+          "cap": "非遗制茶文化展馆 · 最终展示",
+          "tab": "展馆全貌"
         },
         {
           "type": "img",
           "src": "img/3d-hall-white.jpg",
-          "cap": "白膜 / 素模"
+          "cap": "展馆白模"
         },
         {
           "type": "img",
@@ -370,12 +410,15 @@ window.portfolio = {
           "src": "video/v-teahall.mp4",
           "cap": "展馆漫游演示"
         }
-      ]
+      ],
+      "context": "场景设计 · 三维建模",
+      "role": "设计展厅布局，搭建展馆模型，布置展板、触控屏和灯光。",
+      "result": "展馆漫游视频、空间设计图和白模。"
     },
     {
       "id": "pbr-lantern",
-      "title": "PBR 流程 · 灯",
-      "desc": "中式金属玻璃灯具，玻璃透光与金属高光结合，三视图转盘展示，细节结构与材质层次完整。",
+      "title": "中式灯具 · PBR 材质",
+      "desc": "用一盏中式灯具练习 PBR 材质，对比玻璃的透光效果与金属边缘的高光。",
       "tech": [
         "Maya",
         "Substance Painter",
@@ -389,9 +432,12 @@ window.portfolio = {
         {
           "type": "img",
           "src": "img/pbr-deng.jpg",
-          "cap": "PBR 流程 · 灯"
+          "cap": "中式灯具 · 材质渲染"
         }
-      ]
+      ],
+      "context": "Maya · Substance Painter",
+      "role": "用 Maya 搭建灯具模型，在 Substance Painter 中制作材质。",
+      "result": "灯具多角度渲染图。"
     },
     {
       "id": "unity-lighting",
@@ -740,9 +786,26 @@ window.portfolio = {
     {
       "time": "2026.10 — 2026.12",
       "org": "沈阳启原科技有限公司",
-      "title": "课程平台全景内容增补、灯火大营救大空间 VR",
-      "desc": "负责制作郭永怀事迹陈列馆、中国共产党第一次全国代表大会纪念馆、百色起义纪念馆、青海原子城全国爱国主义教育示范基地纪念馆、辛亥革命纪念馆、南昌起义八一纪念馆的 VR 全景。",
-      "project": null
+      "title": "全景展馆与《灯火大营救》大空间 VR",
+      "project": null,
+      "tasks": [
+        [
+          "展馆制作",
+          "制作郭永怀事迹陈列馆、百色起义纪念馆等展馆的 PC 版全景内容。"
+        ],
+        [
+          "小程序适配",
+          "把东北烈士纪念馆、沂蒙红嫂纪念馆等展馆的 PC 版全景移植到小程序 Web 端。"
+        ],
+        [
+          "大空间 VR",
+          "为《灯火大营救》中的村民、游击队员等角色制作配音，完成村民、通讯员等角色的动作，并采集和制作部分场景音效。"
+        ],
+        [
+          "全景拍摄",
+          "赴东方航天港指控中心、胶东抗大精神教育基地等地实拍全景。"
+        ]
+      ]
     },
     {
       "time": "2026.05 — 2026.07",
@@ -768,14 +831,14 @@ window.portfolio = {
     {
       "time": "2025.06 — 2025.12",
       "org": "VR + 国防教育展教虚拟仿真实验教学中心",
-      "title": "固多金防火动画（共三部动画制作）",
-      "desc": "分三期独立完成全部动画制作。一期制作项目片头，二期完成固多晶灭火装置演示动画，三期制作螺母部件拆解与组装动画。",
+      "title": "固多金防火动画",
+      "desc": "分三期独立制作项目片头、灭火装置演示动画和螺母部件拆装动画。",
       "project": "fire-animation"
     },
     {
       "time": "2025.04",
       "org": "沈阳创新设计研究院有限公司",
-      "title": "天玛智控-智能开采技术可视化营销平台项目",
+      "title": "天玛智控 · 智能开采技术可视化营销平台",
       "desc": "使用 Unity 开发平台功能，制作人物移动与动画、动态 UI 和场景首页交互，实现收藏夹内容动态添加与存储库实时更新。",
       "project": "shenyang-lab"
     }

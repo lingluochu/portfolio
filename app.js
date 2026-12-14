@@ -52,9 +52,8 @@
   const sceneTabs = preview.map((entry, index) => {
     const project = byId.get(entry.id);
     const button = element('button', 'scene-tab');
-    const text = element('span');
-    text.append(element('strong', '', (entry.title || project.title).replace(/[《》]/g, '')), element('small', '', entry.label));
-    button.append(image(project.cover), text);
+    const title = (entry.title || project.title).replace(/[《》]/g, '');
+    button.append(image(project.cover), element('strong', '', title));
     button.type = 'button';
     button.id = 'tab-' + entry.id;
     button.dataset.style = entry.style;
@@ -73,9 +72,9 @@
     hero.dataset.scene = entry.style;
     info.setAttribute('aria-labelledby', sceneTabs[index].id);
     $('#scene-type').textContent = entry.label;
-    sceneLink.textContent = '查看《' + title + '》';
+    sceneLink.textContent = title;
+    sceneLink.setAttribute('aria-label', '查看项目详情 · ' + title);
     sceneLink.href = '#project-' + entry.id;
-    sceneLink.dataset.detailLink = '';
     scenes.forEach((scene, i) => scene.classList.toggle('is-visible', i === index));
     sceneTabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === index));
@@ -98,7 +97,6 @@
     selectScene(target);
     sceneTabs[target].focus();
   });
-  selectScene(0);
 
   function card(project, selected = false) {
     const link = linkTo('project-' + project.id, 'project-card reveal');
@@ -111,38 +109,46 @@
       element('h3', 'card-title', project.title),
     );
     if (selected) copy.append(element('p', 'card-summary', project.desc));
-    copy.append(element('span', 'card-link', '了解详情'));
+    const preview = selected && project.media.find(item => item.previewSeconds);
+    const action = preview ? '查看详情 · ' + preview.previewSeconds + ' 秒演示' : '查看详情';
+    copy.append(element('span', 'card-link', action));
     link.append(art, copy);
     return link;
   }
   const featuredGrid = $('#selected-grid');
-  const featuredCards = new Map(featured.map(id => [id, card(byId.get(id), true)]));
-  const featuredDirections = [
-    ['Unity / VR 开发', featured],
-    ['三维美术', ['industrial-robot', ...featured.filter(id => id !== 'industrial-robot')]],
-  ];
-  const directionButtons = featuredDirections.map(([label], index) => {
-    const button = element('button', 'filter', label);
+  const subtitle = $('.hero-subtitle');
+  const fields = Array.from(subtitle.children);
+  const directionButtons = featured.map(({ name }, index) => {
+    const button = element('button', 'filter', name);
     button.type = 'button';
-    button.setAttribute('aria-controls', featuredGrid.id);
+    button.setAttribute('aria-controls', 'selected-grid archive-grid');
     button.addEventListener('click', () => showDirection(index));
     return button;
   });
   $('#featured-filters').append(...directionButtons);
 
   function showDirection(index, animate = true) {
-    const [, order] = featuredDirections[index];
-    featuredGrid.replaceChildren(...order.map(id => featuredCards.get(id)).filter(Boolean));
+    const { id, ids, scene } = featured[index];
+    subtitle.replaceChildren(...(id === 'art' ? [...fields].reverse() : fields));
+    for (const intro of hero.querySelectorAll('.hero-intro')) intro.hidden = intro.dataset.focus !== id;
+    selectScene(preview.findIndex(entry => entry.id === scene));
+    if (animate && /^https?:$/.test(location.protocol)) {
+      const url = new URL(location.href);
+      url.searchParams.set('focus', id);
+      history.replaceState(history.state, '', url);
+    }
+    featuredGrid.replaceChildren(...ids.map(id => card(byId.get(id), true)));
     directionButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    archives = projects.filter(project => !ids.includes(project.id));
+    renderArchive();
     if (animate) featuredGrid.dispatchEvent(new Event('portfolio:featured'));
   }
-  showDirection(0, false);
 
   const groupSets = [
     ['全部', []], ['VR / MR', ['vr']], ['三维资产', ['3d']], ['Unity', ['unity']],
     ['动画', ['animation']], ['其他实践', ['ai','other']],
   ];
-  const archives = projects.filter(project => !featured.includes(project.id));
+  let archives;
   const archiveGrid = $('#archive-grid');
   const filters = $('#filters');
   const more = $('#archive-more');
@@ -179,7 +185,8 @@
     more.setAttribute('aria-expanded', String(expanded));
     if (animate) archiveGrid.dispatchEvent(new Event('portfolio:archive'));
   }
-  renderArchive();
+  const focus = new URLSearchParams(location.search).get('focus');
+  showDirection(Math.max(0, featured.findIndex(group => group.id === focus)), false);
 
   const practiceList = $('#practice-list');
   journeys.forEach((experience, index) => {
@@ -206,12 +213,23 @@
     summary.append(heading, plus);
 
     const body = element('div', 'practice-body');
-    body.append(element('p', '', experience.desc));
+    if (experience.desc) body.append(element('p', '', experience.desc));
+    if (experience.tasks) {
+      const tasks = element('dl', 'practice-tasks');
+      for (const [area, description] of experience.tasks) {
+        tasks.append(element('dt', '', area), element('dd', '', description));
+      }
+      body.append(tasks);
+    }
     if (experience.project) body.append(linkTo('project-' + experience.project, 'text-link', '查看项目详情'));
     item.append(summary, body);
     item.open = index === 0;
     step.append(dates, item);
     practiceList.append(step);
+  });
+
+  $('#latest-practice').addEventListener('click', () => {
+    $('details', practiceList).open = true;
   });
 
   const awardsList = $('#awards-list');
@@ -242,9 +260,10 @@
   });
   awardsList.append(...awardCards);
 
+  const isNational = award => award.category !== 'practice' && award.grade.startsWith('全国');
   const awardGroups = [
     ['全部记录', () => true],
-    ['全国赛', award => award.category !== 'practice' && award.grade.startsWith('全国')],
+    ['全国赛', isNational],
     ['省级及赛区', award => award.category !== 'practice' && /省|赛区/.test(award.grade)],
     ['实践与活动', award => award.category === 'practice'],
   ];
@@ -265,6 +284,10 @@
     return button;
   });
   $('#award-filters').append(...awardButtons);
+  $('#national-count').textContent = awards.filter(isNational).length;
+  $('#national-awards').addEventListener('click', () => {
+    awardButtons[awardGroups.findIndex(([, predicate]) => predicate === isNational)].click();
+  });
   awardMore.addEventListener('click', () => {
     awardsExpanded = !awardsExpanded;
     filterAwards();
@@ -429,7 +452,7 @@
       award.resumeExcerpt ? '简历节选' : '奖项详情';
     $('#detail-label').textContent = award.year + ' · ' + source;
 
-    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf#page=2' : '');
+    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf?v=956df14c#page=2' : '');
     if (documentUrl) {
       const original = element('a', 'text-link detail-related',
         award.certificatePdf ? '打开原始 PDF' : '查看简历第 2 页');
