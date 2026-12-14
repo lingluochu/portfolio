@@ -320,8 +320,39 @@
   let presented = '';
   let backdropPress = false;
 
-  function pauseVideos(scope) {
-    for (const video of scope.querySelectorAll('video')) video.pause();
+  function releaseVideos(scope) {
+    for (const video of scope.querySelectorAll('video')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+  }
+
+  function attachVideoStatus(video, caption) {
+    const state = element('span', 'media-status');
+    state.setAttribute('role', 'status');
+    const retry = element('button', 'button secondary media-retry', '重新加载');
+    retry.type = 'button';
+    retry.hidden = true;
+    caption.append(state, retry);
+
+    video.addEventListener('waiting', () => { state.textContent = '正在加载视频…'; });
+    const clear = () => {
+      if (!video.error) state.textContent = '';
+    };
+    video.addEventListener('playing', clear);
+    video.addEventListener('pause', clear);
+    video.addEventListener('error', () => {
+      state.textContent = '视频加载失败';
+      retry.hidden = false;
+    });
+    retry.addEventListener('click', () => {
+      retry.hidden = true;
+      state.textContent = '正在重新加载…';
+      video.focus({ preventScroll:true });
+      video.load();
+      void video.play().catch(clear);
+    });
   }
 
   function gallery(items, poster) {
@@ -351,21 +382,23 @@
     function display(index, changing = false) {
       if (index === showing) return screen.firstElementChild;
       const item = items[index];
-      pauseVideos(screen);
+      releaseVideos(screen);
+      const caption = element('figcaption', '', item.cap);
       let art;
       if (item.type === 'vid') {
         art = element('video');
-        art.src = item.src;
+        attachVideoStatus(art, caption);
         art.poster = item.poster || poster;
         art.controls = true;
         art.playsInline = true;
         art.preload = 'metadata';
         art.setAttribute('aria-label', item.cap);
+        art.src = item.src;
       } else {
         art = image(item.src, item.cap);
         art.loading = 'eager';
       }
-      screen.replaceChildren(art, element('figcaption', '', item.cap));
+      screen.replaceChildren(art, caption);
       showing = index;
       selectors.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       if (changing) dialog.dispatchEvent(new CustomEvent('portfolio:media', { detail: { screen, art } }));
@@ -476,7 +509,7 @@
     const replacing = dialog.open;
     if (replacing && key === presented) return;
     presented = key;
-    pauseVideos(dialog);
+    releaseVideos(dialog);
     dialog.dataset.kind = entry.kind;
     dialog.dataset.id = entry.item.id;
     if (entry.kind === 'project') renderProject(entry.item);
@@ -510,7 +543,7 @@
 
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    pauseVideos(dialog);
+    releaseVideos(dialog);
     const returnLink = opener;
     const restoreFocus = () => {
       if (!dialog.open && returnLink?.isConnected) returnLink.focus({ preventScroll:true });

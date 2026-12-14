@@ -280,6 +280,14 @@ window.portfolio = {
           "tab": "成片截图"
         },
         {
+          "type": "vid",
+          "src": "video/guduojin-preview.mp4",
+          "cap": "片头与产品展示 · 15 秒无声预览",
+          "tab": "15 秒预览",
+          "poster": "img/guduojin-showcase.webp",
+          "previewSeconds": 15
+        },
+        {
           "type": "img",
           "src": "img/anim-guduojin.jpg",
           "cap": "防火动画 · 制作过程"
@@ -287,7 +295,8 @@ window.portfolio = {
         {
           "type": "vid",
           "src": "video/v-guduojin.mp4",
-          "cap": "防火动画演示"
+          "cap": "防火动画演示",
+          "tab": "完整演示"
         }
       ],
       "role": "独立完成三期动画制作。",
@@ -316,6 +325,14 @@ window.portfolio = {
           "tab": "运行画面"
         },
         {
+          "type": "vid",
+          "src": "video/shenyang-preview.mp4",
+          "cap": "首页与界面交互 · 15 秒无声预览",
+          "tab": "15 秒预览",
+          "poster": "img/shenyang-platform.webp",
+          "previewSeconds": 15
+        },
+        {
           "type": "img",
           "src": "img/sy-project.jpg",
           "cap": "项目经历"
@@ -333,7 +350,8 @@ window.portfolio = {
         {
           "type": "vid",
           "src": "video/v-shenyang.mp4",
-          "cap": "运行演示"
+          "cap": "运行演示",
+          "tab": "完整演示"
         }
       ],
       "context": "2025.04 · 沈阳创新设计研究院有限公司",
@@ -390,6 +408,14 @@ window.portfolio = {
           "tab": "展厅内景"
         },
         {
+          "type": "vid",
+          "src": "video/teahall-preview.mp4",
+          "cap": "展厅漫游 · 15 秒无声预览",
+          "tab": "15 秒预览",
+          "poster": "img/tea-gallery.webp",
+          "previewSeconds": 15
+        },
+        {
           "type": "img",
           "src": "img/3d-hall.jpg",
           "cap": "非遗制茶文化展馆 · 最终展示",
@@ -408,7 +434,8 @@ window.portfolio = {
         {
           "type": "vid",
           "src": "video/v-teahall.mp4",
-          "cap": "展馆漫游演示"
+          "cap": "展馆漫游演示",
+          "tab": "完整演示"
         }
       ],
       "context": "场景设计 · 三维建模",

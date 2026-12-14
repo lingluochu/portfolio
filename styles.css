@@ -380,6 +380,10 @@ img,video { display:block; width:100%; }
 .media-display :is(img,video) { max-height:min(56dvh,560px); min-height:100px; object-fit:contain; background:#070d16; }
 .detail[data-kind="award"] .media-display img { max-height:62dvh; }
 .media-display figcaption { padding:.5rem .7rem; color:#c2d7eb; font-size:.82rem; min-height:36px; background:#122132; }
+.media-display video + figcaption { display:flex; align-items:center; flex-wrap:wrap; gap:.42rem .8rem; }
+.media-status { color:var(--accent); margin-left:auto; }
+.media-status:empty { display:none; }
+.media-retry { color:var(--accent); min-height:44px; padding:.3rem .6rem; font-size:.82rem; }
 .media-tabs { display:flex; flex-wrap:wrap; gap:.42rem; margin:0 0 .63rem; }
 .media-tab {
   min-height:44px; border-radius:6px; border:1px solid #6386a464; background:#142338;
