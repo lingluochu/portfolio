@@ -40,21 +40,21 @@
   const film = $('#hero-film');
   const choices = {
     unity: [
-      ['under-the-fuze','引信之下','VR 毕业设计 · 全国三等奖'],
-      ['jinggangshan','八角楼前薯香暖','井冈山 · VR 场景复现'],
-      ['spatial-puzzle','空间解谜 Demo','Unity · 交互原型'],
+      ['under-the-fuze','VR 毕业设计 · 全国三等奖'],
+      ['jinggangshan','井冈山 · VR 场景复现'],
+      ['spatial-puzzle','Unity · 交互原型'],
     ],
     art: [
-      ['industrial-robot','东大思政 MR','工业机械臂 · PBR 材质'],
-      ['tea-exhibition','非遗制茶文化展馆','三维建模 · 空间设计'],
-      ['fire-animation','固多金防火动画','三维动画 · 场景制作'],
+      ['industrial-robot','Maya 建模 · PBR 材质'],
+      ['tea-exhibition','三维建模 · 空间设计'],
+      ['fire-animation','三维动画 · 场景制作'],
     ],
   };
   let current = 0;
   let direction = featured.find(f => f.id === new URLSearchParams(location.search).get('focus')) || featured[0];
 
   function showPreview() {
-    const [id, title, note] = choices[direction.id][current];
+    const [id, note] = choices[direction.id][current];
     const item = byId.get(id);
     const video = item.media.find(m => m.type === 'vid');
     const poster = $('#hero-poster');
@@ -71,7 +71,7 @@
     teaser.toggleAttribute('data-demo', !!video);
     teaser.setAttribute('aria-label', (video ? '播放演示，' : '查看项目，') + item.title);
     $('.teaser-play use').setAttribute('href', video ? '#play' : '#diagonal');
-    $('#teaser-title').textContent = title;
+    $('#teaser-title').textContent = item.title;
     $('#teaser-meta').textContent = video ? '项目实录' : '作品推荐';
     $('#teaser-note').textContent = note;
     hero.dispatchEvent(new Event('portfolio:preview'));
@@ -214,6 +214,11 @@
     $('#intro-focus').textContent = art ? '用 Maya 和 Blender 建模，在 Unity 中完成场景搭建。' :
       '我用 Unity 开发 VR 交互，用 Maya 和 Blender 制作三维模型。';
     directionButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(featured[i] === direction)));
+    backgrounds.forEach((button, i) => {
+      const [id] = choices[direction.id][i];
+      $('b', button).textContent = byId.get(id).title;
+      button.setAttribute('aria-controls', teaser.id);
+    });
     if (current) changeScene(0);
     else showPreview();
     renderWorks(animate);

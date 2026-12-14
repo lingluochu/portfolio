@@ -74,6 +74,7 @@ svg {display:block}
 .scene-controls {gap:24px; padding-bottom:4px}
 .scene-tabs {gap:24px}
 .scene-tabs button {display:flex; align-items:center; gap:9px; position:relative; min-height:46px; font-size:.85rem; font-weight:620; color:#f0fffaab; white-space:nowrap}
+.scene-tabs button b {font-weight:inherit; line-height:1.42; text-wrap:balance}
 .scene-tabs button span {font:600 .73rem var(--latin); letter-spacing:.04em}
 .scene-tabs button::after,.scene-tabs button::before {content:""; position:absolute; inset:auto 0 0; height:2px; background:#ffffff38}
 .scene-tabs button::before {transform:scaleX(0); transform-origin:left; background:var(--scene-accent)}
@@ -92,7 +93,7 @@ svg {display:block}
 .teaser-info {display:grid; gap:3px; line-height:1.45}
 .teaser-info small {font-size:.69rem; font-weight:730; letter-spacing:.08em; color:var(--accent); display:flex; align-items:center; gap:7px}
 .teaser-info small::before {content:""; width:6px; height:6px; border-radius:50%; background:#1a9d76}
-.teaser-info strong {font-size:1.125rem; font-weight:760; letter-spacing:-.02em}
+.teaser-info strong {font-size:1.125rem; font-weight:760; letter-spacing:-.02em; text-wrap:balance; line-height:1.3}
 .teaser-info>span {font-size:.75rem; color:#485f57}
 .teaser-play {border-radius:50%; height:40px; display:grid; place-items:center; color:white; background:#123c31}
 .teaser:hover .teaser-play {background:var(--accent)}
@@ -173,8 +174,9 @@ h2 {font-size:clamp(2.15rem,3vw,3rem); font-weight:755; letter-spacing:-.038em; 
 .practice-title {font-size:1.06rem; font-weight:700}
 .practice-org {display:block; font-size:.86rem; color:var(--muted); margin-top:4px}
 .practice-glyph {display:grid; flex:none; place-items:center; color:var(--accent); border-radius:50%; width:27px; height:27px; background:#e4f3ea}
-.practice-glyph::before {content:"+"; font:500 20px var(--latin)}
-.practice-item[open] .practice-glyph::before {content:"−"}
+.practice-glyph::before,.practice-glyph::after {content:""; grid-area:1/1; width:12px; height:2px; background:currentColor; border-radius:1px}
+.practice-glyph::after {transform:rotate(90deg)}
+.practice-item[open] .practice-glyph::after {transform:rotate(0)}
 .practice-body {margin-top:14px; font-size:.91rem; color:var(--text); line-height:1.8}
 .practice-body .text-link {display:inline-block; margin-top:14px}
 .practice-tasks {display:grid; grid-template-columns:auto 1fr; gap:10px 14px; margin-top:14px}
@@ -332,7 +334,7 @@ h2 {font-size:clamp(2.15rem,3vw,3rem); font-weight:755; letter-spacing:-.038em; 
   .teaser {align-self:flex-start; max-width:100%; width:340px; grid-template-columns:96px 1fr 35px; gap:13px; border-radius:15px; padding:9px 14px 9px 9px}
   .teaser-picture {height:68px; border-radius:9px}
   .teaser-play {height:35px}
-  .scene-controls {padding-bottom:0; justify-content:space-between; gap:15px; width:min(100%,420px)}
+  .scene-controls {padding-bottom:0; justify-content:space-between; gap:15px; width:100%}
   .scene-tabs {display:flex; flex:1; justify-content:space-between; gap:12px}
   #motion-toggle {width:36px; height:36px; margin:0; flex:none}
   .section-title {flex-direction:column; align-items:start; gap:20px}
@@ -413,4 +415,11 @@ h2 {font-size:clamp(2.15rem,3vw,3rem); font-weight:755; letter-spacing:-.038em; 
   .contact-row {gap:6px}
   .contact-line {gap:8px; font-size:.87rem}
   .footer-inner {font-size:.66rem}
+}
+@media (min-width:741px) and (max-width:1190px), (max-width:580px) {
+  .scene-controls {flex:1; min-width:0; align-items:center}
+  .scene-tabs {display:grid; flex:1; min-width:0; grid-template-columns:repeat(3,minmax(0,max-content)); align-items:stretch; justify-content:space-between}
+  .scene-tabs button {min-width:0; flex-direction:column; justify-content:flex-start; gap:5px; padding:6px 0 9px; white-space:normal}
+  .scene-tabs button b {margin-block:auto}
+  #motion-toggle {margin:0; flex:none}
 }

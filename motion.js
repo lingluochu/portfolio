@@ -144,8 +144,7 @@ void main() {
   const goal = [0, 0];
   const transitionDuration = 0.94;
 
-  let override;
-  let active = false;
+  let active = true;
   let selected = 0;
   let inView = true;
   let scrollDepth = 0;
@@ -358,35 +357,33 @@ void main() {
     };
   }
 
-  function rise(element, distance, duration, delay = 0) {
+  function rise(element, distance, duration, delay = 0, opacity = 0) {
+    if (preference.matches) distance = Math.min(distance, 6);
     play(element, [
-      { opacity: 0, translate: '0 ' + distance + 'px' },
+      { opacity, translate: '0 ' + distance + 'px' },
       { opacity: 1, translate: '0 0' },
     ], duration, delay);
   }
 
-  function syncPreference() {
-    active = override ?? !preference.matches;
+  function syncMotion() {
     root.dataset.motion = active ? 'active' : 'paused';
     label.textContent = active ? '暂停动效' : '播放动效';
+    toggle.title = label.textContent;
     if (!active) {
       shift = null;
       goal.fill(0);
       camera.fill(0);
       for (const animation of animations.values()) animation.cancel();
       animations.clear();
+      dialog.querySelector('.sweep')?.classList.remove('sweep');
       hero.dataset.artEngine = 'css';
     }
     reconcile();
   }
 
   toggle.addEventListener('click', () => {
-    override = !active;
-    syncPreference();
-  });
-  preference.addEventListener('change', () => {
-    override = undefined;
-    syncPreference();
+    active = !active;
+    syncMotion();
   });
   document.addEventListener('focusin', event => {
     for (const [element, animation] of animations) {
@@ -433,7 +430,7 @@ void main() {
   });
 
   hero.addEventListener('pointermove', event => {
-    if (!canMove() || !precise.matches || !painter || event.pointerType === 'touch') return;
+    if (!canMove() || preference.matches || !precise.matches || !painter || event.pointerType === 'touch') return;
     const bounds = hero.getBoundingClientRect();
     goal[0] = 2 * (event.clientX - bounds.left) / bounds.width - 1;
     goal[1] = 2 * (event.clientY - bounds.top) / bounds.height - 1;
@@ -459,11 +456,34 @@ void main() {
   }
 
   hero.addEventListener('portfolio:preview', () => updatePreview(canMove()));
-  dialog.addEventListener('portfolio:detail', event => {
+  function exhibit(visual, start = 0) {
+    if (!active || !visual) return;
+    visual.classList.remove('sweep');
+    void visual.offsetWidth;
+    visual.classList.add('sweep');
+    play(visual, [
+      { opacity:.52, clipPath:'inset(0 7% 0 7% round 9px)' },
+      { opacity:1, clipPath:'inset(0 0 0 0 round 9px)' },
+    ], 575, start);
+    play(visual.querySelector('img'), [{scale:1.055},{scale:1}], 730, start);
+  }
+
+  dialog.addEventListener('portfolio:detail', ({detail: {replacing}}) => {
     reconcile();
-    if (!event.detail.replacing) rise(dialog, 12, 285);
-    else rise(dialog.querySelector('.detail-body'), 8, 225);
+    const content = dialog.querySelector('.detail-body');
+    const start = replacing ? 16 : 105;
+    play(content.querySelector('.detail-title'), [
+      { opacity:.42, translate:'0 15px', clipPath:'inset(0 0 77% 0)' },
+      { opacity:1, translate:'0 0', clipPath:'inset(0 0 -7px 0)' },
+    ], 440, start);
+    rise(content.querySelector('.detail-intro'), 10, 410, start + 56);
+    rise(content.querySelector('.detail-tags'), 8, 390, start + 84, .2);
+    exhibit(content.querySelector('.media-display'), start + 70);
+    content.querySelectorAll('.detail-facts, .detail-actions, .media-tabs, .detail-note, .detail-related').forEach((element,index) => {
+      rise(element, 10, 390, start + 120 + 34 * index, .22);
+    });
   });
+  dialog.addEventListener('portfolio:media', ({detail}) => exhibit(detail.screen));
   dialog.addEventListener('close', reconcile);
 
   function observeSections() {
@@ -474,14 +494,22 @@ void main() {
     });
     visibleHero.observe(hero);
     const visibleContent = new IntersectionObserver(entries => {
-      entries.forEach(({target, isIntersecting}) => {
-        if (!isIntersecting) return;
+      let order = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || target.hidden) continue;
         visibleContent.unobserve(target);
-        if (!target.contains(document.activeElement)) rise(target, 16, 515);
-      });
-    }, {rootMargin:'36px 0px'});
+        if (target.matches('.project-card, .award-card')) {
+          // Only stagger the cards entering the viewport together.
+          const delay = Math.min(order++, 4) * 54;
+          rise(target, 21, 520, delay, .18);
+        } else if (!target.contains(document.activeElement)) {
+          rise(target, 16, 515);
+        }
+      }
+    }, {rootMargin:'24px 0px'});
+
     const observeCards = () => {
-      document.querySelectorAll('.reveal:not([data-observed])').forEach(node => {
+      document.querySelectorAll('.reveal:not([hidden],[data-observed])').forEach(node => {
         node.dataset.observed = '';
         visibleContent.observe(node);
       });
@@ -490,7 +518,13 @@ void main() {
     document.addEventListener('portfolio:featured', observeCards, true);
     document.addEventListener('portfolio:archive', observeCards, true);
     document.addEventListener('portfolio:awards', () => {
-      rise(document.querySelector('#awards-list'), 8, 300);
+      // Award cards are hidden and reused when filters change.
+      for (const card of document.querySelectorAll('.award-card[hidden][data-observed]')) {
+        visibleContent.unobserve(card);
+        animations.get(card)?.cancel();
+        delete card.dataset.observed;
+      }
+      observeCards();
     }, true);
   }
   window.addEventListener('scroll', () => {
@@ -498,7 +532,7 @@ void main() {
   }, {passive:true});
   hero.dataset.artEngine = 'css';
   toggle.hidden = false;
-  syncPreference();
+  syncMotion();
   observeSections();
   if (scrollY < 60 && !dialog.open) copy.forEach((element,i) => rise(element, 13, 610, i * 65));
 })();
