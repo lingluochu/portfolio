@@ -39,17 +39,35 @@
   const teaser = $('#scene-link');
   const film = $('#hero-film');
   const choices = {
-    unity: [
-      ['under-the-fuze','VR 毕业设计 · 全国三等奖'],
-      ['jinggangshan','井冈山 · VR 场景复现'],
-      ['spatial-puzzle','Unity · 交互原型'],
+  "unity": [
+    [
+      "under-the-fuze",
+      "VR 毕业设计 · 全国三等奖"
     ],
-    art: [
-      ['industrial-robot','Maya 建模 · PBR 材质'],
-      ['tea-exhibition','三维建模 · 空间设计'],
-      ['fire-animation','三维动画 · 场景制作'],
+    [
+      "jinggangshan",
+      "井冈山 · VR 场景复现"
     ],
-  };
+    [
+      "spatial-puzzle",
+      "Unity · 交互原型"
+    ]
+  ],
+  "art": [
+    [
+      "industrial-robot",
+      "Maya 建模 · PBR 材质"
+    ],
+    [
+      "tea-exhibition",
+      "三维建模 · 空间设计"
+    ],
+    [
+      "fire-animation",
+      "三维动画 · 场景制作"
+    ]
+  ]
+};
   let current = 0;
   let direction = featured.find(f => f.id === new URLSearchParams(location.search).get('focus')) || featured[0];
 
@@ -116,7 +134,7 @@
     const art = element('div', 'card-art');
     const cover = image(project.cover);
     art.append(cover);
-    if (project.id === 'industrial-robot' || project.id === 'spring-poster') {
+    if ((project.id === 'industrial-robot' || project.id === 'spring-poster') && project.media[1]?.type === 'img' && project.media[1].src !== project.cover) {
       art.classList.add('paired-art');
       art.append(image(project.media[1].src));
     }
@@ -209,10 +227,9 @@
   });
   function showDirection(animate = true) {
     const art = direction.id === 'art';
-    $('#role-title').textContent = art ? '三维建模' : 'Unity 交互开发';
-    $('#role-subtitle').textContent = art ? '与场景设计' : '与三维美术';
-    $('#intro-focus').textContent = art ? '用 Maya 和 Blender 建模，在 Unity 中完成场景搭建。' :
-      '我用 Unity 开发 VR 交互，用 Maya 和 Blender 制作三维模型。';
+    $('#role-title').textContent = art ? "三维建模" : "Unity 交互开发";
+    $('#role-subtitle').textContent = art ? "与场景设计" : "与三维美术";
+    $('#intro-focus').textContent = art ? "用 Maya 和 Blender 建模，在 Unity 中完成场景搭建。" : "我用 Unity 开发 VR 交互，用 Maya 和 Blender 制作三维模型。";
     directionButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(featured[i] === direction)));
     backgrounds.forEach((button, i) => {
       const [id] = choices[direction.id][i];
@@ -485,7 +502,7 @@
     }
     if (facts.hasChildNodes()) detailBody.append(facts);
 
-    const items = project.media[0]?.src === project.cover ? project.media :
+    const items = project.media.some(m => m.src === project.cover) ? project.media :
       [{type:'img',src:project.cover,cap:project.title + ' · 项目画面'}, ...project.media];
     const showcase = gallery(items, project.cover);
     const actions = element('div','detail-actions');
@@ -543,7 +560,7 @@
       award.resumeExcerpt ? '简历节选' : '奖项详情';
     $('#detail-label').textContent = award.year + ' · ' + source;
 
-    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf?v=956df14c#page=2' : '');
+    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf?v=956df14c8945#page=2' : '');
     if (documentUrl) {
       const original = element('a', 'text-link detail-related',
         award.certificatePdf ? '打开原始 PDF' : '查看简历第 2 页');
