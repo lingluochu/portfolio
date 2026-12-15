@@ -435,7 +435,7 @@ window.portfolio = {
     },
     {
       "context": "2025.07–2025.08 · 井冈山 VR",
-      "cover": "img/jinggangshan-cover.webp",
+      "cover": "img/u-5a651aa52f83606cc11ce329.webp",
       "desc": "使用 Unity 复现八角楼场景，围绕“三大纪律八项注意”设计 VR 体验。",
       "groups": [
         "vr",
@@ -444,27 +444,37 @@ window.portfolio = {
       "id": "jinggangshan",
       "media": [
         {
-          "cap": "八角楼 · VR 第一视角",
-          "src": "img/jinggangshan-cover.webp",
-          "type": "img"
+          "type": "img",
+          "src": "img/u-5a651aa52f83606cc11ce329.webp",
+          "cap": "《八角楼前薯香暖》· 片头插画",
+          "tab": "项目封面"
         },
         {
           "cap": "VR 实操片段",
-          "poster": "img/jinggangshan-cover.webp",
-          "previewSeconds": 28,
-          "src": "video/jinggangshan-preview.mp4",
-          "type": "vid"
+          "poster": "img/u-5a651aa52f83606cc11ce329.webp",
+          "previewSeconds": 32,
+          "src": "video/u-065895d8a57195992c7b2a3b.mp4",
+          "type": "vid",
+          "tab": "32 秒预览"
+        },
+        {
+          "cap": "项目完整演示",
+          "poster": "img/u-5a651aa52f83606cc11ce329.webp",
+          "src": "video/u-a61cec1e51075b61ca62d94c.mp4",
+          "type": "vid",
+          "tab": "完整演示"
+        },
+        {
+          "cap": "八角楼 · VR 第一视角",
+          "src": "img/jinggangshan-cover.webp",
+          "type": "img",
+          "tab": "VR 视角"
         },
         {
           "cap": "井冈山 · 场景展示",
           "src": "img/jinggangshan.jpg",
-          "type": "img"
-        },
-        {
-          "cap": "项目完整演示",
-          "poster": "img/jinggangshan-cover.webp",
-          "src": "video/v-jinggangshan.mp4",
-          "type": "vid"
+          "type": "img",
+          "tab": "场景展示"
         }
       ],
       "process": "围绕「三大纪律 · 八项注意」组织体验内容，结合八角楼场景、人物与任务交互。",
