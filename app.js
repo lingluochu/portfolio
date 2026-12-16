@@ -41,12 +41,12 @@
   const choices = {
   "unity": [
     [
-      "under-the-fuze",
-      "VR 毕业设计 · 全国三等奖"
-    ],
-    [
       "jinggangshan",
       "井冈山 · VR 场景复现"
+    ],
+    [
+      "under-the-fuze",
+      "VR 毕业设计 · 全国三等奖"
     ],
     [
       "spatial-puzzle",

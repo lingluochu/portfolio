@@ -244,7 +244,7 @@ window.portfolio = {
         "shenyang-lab"
       ],
       "name": "Unity / VR 开发",
-      "scene": "under-the-fuze"
+      "scene": "jinggangshan"
     },
     {
       "id": "art",
@@ -260,7 +260,7 @@ window.portfolio = {
   ],
   "hero": [
     {
-      "art": "video/fuze-environment.mp4",
+      "art": "video/u-e5f961be809bf37f37b2cdcf.mp4",
       "id": "under-the-fuze",
       "label": "VR 毕业设计 · 全国总决赛三等奖",
       "style": "film"
@@ -342,7 +342,7 @@ window.portfolio = {
     {
       "context": "VR 毕业设计 · 全国总决赛三等奖",
       "cover": "img/u-053dac7d40a9964fa7d4b870.webp",
-      "desc": "以第一人称视角走进户外场景，对比数字人绿幕素材和导入 VR 场景后的效果。",
+      "desc": "在 VR 展台前浏览展品，观察手柄选中模型时的高亮反馈。切换数字人素材，可以对比绿幕原片与角色进入场景后的效果。",
       "groups": [
         "vr"
       ],
@@ -355,17 +355,32 @@ window.portfolio = {
           "type": "img"
         },
         {
+          "cap": "展板排版示意",
+          "src": "img/u-798c6d82511ae55e0d4e6e84.jpg",
+          "type": "img"
+        },
+        {
+          "cap": "《引信之下》· 25 秒预览",
+          "src": "video/u-e5f961be809bf37f37b2cdcf.mp4",
+          "tab": "25 秒预览",
+          "type": "vid"
+        },
+        {
+          "cap": "《引信之下》· 项目演示",
+          "src": "video/u-b0f9c908abcf16074fc8e0e7.mp4",
+          "tab": "项目演示",
+          "type": "vid"
+        },
+        {
           "cap": "户外场景 · 第一人称画面",
           "src": "img/fuze-environment.webp",
           "tab": "场景截图",
           "type": "img"
         },
         {
-          "cap": "参赛版 · VR 场景片段",
-          "poster": "img/u-053dac7d40a9964fa7d4b870.webp",
-          "src": "video/fuze-environment.mp4",
-          "tab": "场景实录",
-          "type": "vid"
+          "type": "img",
+          "src": "img/u-cfe04173fe23d68609d75f31.jpg",
+          "cap": "数字人导览"
         },
         {
           "cap": "数字人模型 · 参赛版画面",
@@ -379,11 +394,6 @@ window.portfolio = {
           "src": "video/fuze-avatar-green.mp4",
           "tab": "绿幕数字人",
           "type": "vid"
-        },
-        {
-          "cap": "展板排版示意",
-          "src": "img/fuze-display-layout.webp",
-          "type": "img"
         }
       ],
       "result": "2026 年第十四届全国大学生数字媒体科技作品及创意竞赛全国总决赛三等奖。",
@@ -444,37 +454,37 @@ window.portfolio = {
       "id": "jinggangshan",
       "media": [
         {
-          "type": "img",
-          "src": "img/u-5a651aa52f83606cc11ce329.webp",
           "cap": "《八角楼前薯香暖》· 片头插画",
-          "tab": "项目封面"
+          "src": "img/u-5a651aa52f83606cc11ce329.webp",
+          "tab": "项目封面",
+          "type": "img"
         },
         {
           "cap": "VR 实操片段",
           "poster": "img/u-5a651aa52f83606cc11ce329.webp",
           "previewSeconds": 32,
           "src": "video/u-065895d8a57195992c7b2a3b.mp4",
-          "type": "vid",
-          "tab": "32 秒预览"
+          "tab": "32 秒预览",
+          "type": "vid"
         },
         {
           "cap": "项目完整演示",
           "poster": "img/u-5a651aa52f83606cc11ce329.webp",
           "src": "video/u-a61cec1e51075b61ca62d94c.mp4",
-          "type": "vid",
-          "tab": "完整演示"
+          "tab": "完整演示",
+          "type": "vid"
         },
         {
           "cap": "八角楼 · VR 第一视角",
           "src": "img/jinggangshan-cover.webp",
-          "type": "img",
-          "tab": "VR 视角"
+          "tab": "VR 视角",
+          "type": "img"
         },
         {
           "cap": "井冈山 · 场景展示",
           "src": "img/jinggangshan.jpg",
-          "type": "img",
-          "tab": "场景展示"
+          "tab": "场景展示",
+          "type": "img"
         }
       ],
       "process": "围绕「三大纪律 · 八项注意」组织体验内容，结合八角楼场景、人物与任务交互。",
