@@ -42,8 +42,8 @@
 }
 
 @keyframes art-drift {
-  from { transform: scale(1.012) translate3d(0,0,0); }
-  to { transform: scale(1.094) translate3d(-1.2%,1%,0); }
+  from { transform: scale(1.078) translate3d(0,0,0); }
+  to { transform: scale(1.118) translate3d(-1.2%,1%,0); }
 }
 @keyframes atmosphere-drift {
   from { opacity: .22; transform: translate3d(-1.5%,0,0) scale(.99); }
@@ -59,9 +59,40 @@
 @media(hover:hover) {
   [data-motion="active"] .project-card:hover .card-art img {transform:scale(1.036)}
   [data-motion="active"] .project-card:hover .card-title .icon {transform:translate(3px,-3px)}
-  [data-motion="active"] :is(.button,.teaser,.award-card):hover {transform:translateY(-3px)}
+  [data-motion="active"] :is(.button,.award-card):hover {transform:translateY(-3px)}
 }
+
+/* Translate separately from the ambient zoom so both motions compose. */
+[data-motion="active"] .hero[data-art-engine="css"] .hero-image {
+  translate:var(--pan-x, 0%) var(--pan-y, 0%);
+  transition:opacity .72s ease, translate .48s cubic-bezier(.22,.75,.23,1);
+}
+[data-motion="active"] :is(.project-card,.teaser) {
+  transition:transform .5s cubic-bezier(.22,.75,.23,1), box-shadow .32s ease, border-color .25s ease;
+}
+[data-motion="active"] :is(.project-card,.teaser)[data-follow] {
+  transform:perspective(960px) translateY(-5px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition-duration:.18s,.32s,.25s;
+}
+[data-motion="active"] .teaser[data-follow] {
+  transform:perspective(960px) translateY(-3px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+}
+.project-card { --card-light:#9dffc17a; }
+.project-card:nth-child(3n+2) { --card-light:#ffd09791; }
+.project-card:nth-child(3n) { --card-light:#ffa57580; }
+[data-motion="active"] :is(.card-art,.teaser-picture)::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  border-radius:inherit; opacity:0; transition:opacity .28s ease;
+  background:radial-gradient(ellipse 48% 61% at var(--light-x,50%) var(--light-y,50%),
+    var(--card-light,var(--scene-accent)), transparent);
+  mix-blend-mode:screen;
+}
+[data-motion="active"] .project-card[data-follow] .card-art::before {opacity:.66}
+[data-motion="active"] .teaser[data-follow] .teaser-picture::before {opacity:.25}
 @media(prefers-reduced-motion:reduce) {
+  [data-motion="active"] :is(.project-card,.teaser)[data-follow] {
+    transform:perspective(960px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  }
   html {scroll-behavior:auto!important}
 }
 

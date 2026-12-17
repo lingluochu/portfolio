@@ -137,7 +137,6 @@ void main() {
   const teaser = document.querySelector('#scene-link');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 740px)');
-  const precise = matchMedia('(hover: hover) and (pointer: fine)');
   const ease = 'cubic-bezier(.22,.75,.23,1)';
   const animations = new Map();
   const camera = [0, 0];
@@ -333,6 +332,7 @@ void main() {
 
   function reconcile() {
     const playing = canMove();
+    if (!active || document.hidden || dialog.open) resetPointer();
     updatePreview(playing);
     hero.toggleAttribute('data-motion-in-view', playing);
     if (!playing || contextLost) {
@@ -371,7 +371,6 @@ void main() {
     toggle.title = label.textContent;
     if (!active) {
       shift = null;
-      goal.fill(0);
       camera.fill(0);
       for (const animation of animations.values()) animation.cancel();
       animations.clear();
@@ -429,13 +428,89 @@ void main() {
     rise(teaser, 8, 440);
   });
 
-  hero.addEventListener('pointermove', event => {
-    if (!canMove() || preference.matches || !precise.matches || !painter || event.pointerType === 'touch') return;
-    const bounds = hero.getBoundingClientRect();
-    goal[0] = 2 * (event.clientX - bounds.left) / bounds.width - 1;
-    goal[1] = 2 * (event.clientY - bounds.top) / bounds.height - 1;
+  // New cards are created when the visitor filters or expands the portfolio.
+  // Delegate pointer input so those cards behave like the initial selection.
+  const backdrop = hero.querySelector('.hero-art');
+  const surface = '.project-card, .teaser';
+  const fraction = (position, start, size) => Math.max(0, Math.min(1, (position - start) / Math.max(1, size)));
+  let tracking = null;
+  let pointerFrame = 0;
+  let pointer = null;
+
+  function releaseCard() {
+    tracking?.removeAttribute('data-follow');
+    tracking = null;
+  }
+
+  function resetPointer() {
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
+    pointer = null;
+    releaseCard();
+    goal.fill(0);
+    backdrop.style.removeProperty('--pan-x');
+    backdrop.style.removeProperty('--pan-y');
+  }
+
+  function followPointer() {
+    pointerFrame = 0;
+    const { card, onHero, x, y } = pointer;
+    pointer = null;
+    if (!active || document.hidden || dialog.open) return;
+    const strength = preference.matches ? .6 : 1;
+
+    if (onHero && canMove()) {
+      const bounds = hero.getBoundingClientRect();
+      goal[0] = (fraction(x, bounds.left, bounds.width) * 2 - 1) * strength;
+      goal[1] = (fraction(y, bounds.top, bounds.height) * 2 - 1) * strength;
+      // The image layer also follows the mouse while WebGL loads or is unavailable.
+      if (hero.dataset.artEngine === 'css') {
+        backdrop.style.setProperty('--pan-x', (-goal[0] * 2.6).toFixed(3) + '%');
+        backdrop.style.setProperty('--pan-y', (-goal[1] * 2.1).toFixed(3) + '%');
+      }
+    }
+
+    if (tracking !== card) releaseCard();
+    if (!card?.isConnected) return;
+    const box = card.getBoundingClientRect();
+    const art = card.querySelector('.card-art, .teaser-picture');
+    const photo = art.getBoundingClientRect();
+    const range = strength * (card === teaser ? 3.5 : 5);
+    const tiltX = (.5 - fraction(y, box.top, box.height)) * range;
+    const tiltY = (fraction(x, box.left, box.width) - .5) * range;
+    card.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
+    card.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
+    art.style.setProperty('--light-x', (100 * fraction(x, photo.left, photo.width)).toFixed(1) + '%');
+    art.style.setProperty('--light-y', (100 * fraction(y, photo.top, photo.height)).toFixed(1) + '%');
+    if (!tracking) {
+      tracking = card;
+      card.setAttribute('data-follow', '');
+    }
+  }
+
+  document.addEventListener('pointermove', event => {
+    if (!active || dialog.open || event.pointerType !== 'mouse') return;
+    const card = event.target.closest(surface);
+    const onHero = hero.contains(event.target);
+    if (!card && !onHero) return;
+    pointer = { card, onHero, x: event.clientX, y: event.clientY };
+    if (!pointerFrame) pointerFrame = requestAnimationFrame(followPointer);
   }, { passive: true });
-  hero.addEventListener('pointerleave', () => goal.fill(0));
+
+  document.addEventListener('pointerout', event => {
+    if (event.pointerType !== 'mouse') return;
+    const card = tracking || pointer?.card;
+    if (card && !card.contains(event.relatedTarget)) {
+      releaseCard();
+      if (pointer) pointer.card = null;
+    }
+  }, { passive: true });
+  hero.addEventListener('pointerleave', resetPointer);
+  document.addEventListener('pointercancel', resetPointer);
+  document.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') resetPointer();
+  }, { passive: true });
+  window.addEventListener('blur', resetPointer);
 
   const film = document.querySelector('#hero-film');
   film.addEventListener('playing', () => {
