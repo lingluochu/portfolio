@@ -560,7 +560,7 @@
       award.resumeExcerpt ? '简历节选' : '奖项详情';
     $('#detail-label').textContent = award.year + ' · ' + source;
 
-    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf?v=956df14c8945#page=2' : '');
+    const documentUrl = award.certificatePdf || (award.resumeExcerpt ? 'resume.pdf?v=1ac45bd1b33d#page=2' : '');
     if (documentUrl) {
       const original = element('a', 'text-link detail-related',
         award.certificatePdf ? '打开原始 PDF' : '查看简历第 2 页');

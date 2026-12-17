@@ -378,9 +378,9 @@ window.portfolio = {
           "type": "img"
         },
         {
-          "type": "img",
+          "cap": "数字人导览",
           "src": "img/u-cfe04173fe23d68609d75f31.jpg",
-          "cap": "数字人导览"
+          "type": "img"
         },
         {
           "cap": "数字人模型 · 参赛版画面",
