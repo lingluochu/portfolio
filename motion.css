@@ -156,3 +156,69 @@
 @media (max-width:620px) {
   .detail { --detail-closed:translate3d(0,42px,0) scale(.987); }
 }
+
+/* Keep pinch zoom and vertical page scrolling available during a horizontal swipe. */
+@media (max-width:740px), (pointer:coarse) {
+  .hero {touch-action:pan-y pinch-zoom}
+  [data-touch-preview] .hero {-webkit-user-select:none; user-select:none; cursor:grab}
+  [data-touch-preview] .hero[data-dragging] {cursor:grabbing}
+  [data-touch-preview] {scrollbar-width:none}
+  [data-touch-preview]::-webkit-scrollbar {display:none}
+  [data-touch-motion] .hero[data-dragging][data-art-engine="css"] .hero-image {
+    transition-duration:.72s,.065s;
+  }
+  [data-touch-motion] :is(.teaser,.project-card) {
+    transition:transform .32s ease, scale .36s cubic-bezier(.18,1.55,.42,1), translate .43s cubic-bezier(.2,.88,.28,1.18);
+  }
+  [data-touch-motion] :is(.teaser,.project-card)[data-pressed] {
+    scale:.975; transition-duration:.115s; transition-timing-function:ease-out;
+  }
+  [data-touch-motion] .hero[data-dragging] .teaser {
+    translate:var(--drag,0px) 0; transition-duration:.075s;
+  }
+  [data-touch-motion] .project-card[data-pressed] .card-art::before {opacity:.32}
+  [data-touch-motion] .project-card .card-art:not(.paired-art) > img {
+    transform:translate3d(0,var(--cover-y,0%),0) scale(1.08);
+    transition:none;
+  }
+
+  /* The wave lives inside the clipped backdrop, behind text and controls. */
+  .touch-wave {
+    position:absolute; z-index:1; pointer-events:none; width:148px; height:148px;
+    margin:-74px 0 0 -74px; border-radius:50%; color:var(--scene-accent);
+    background:radial-gradient(circle,transparent 55%,currentColor 68%,transparent 71%);
+    box-shadow:inset 0 0 2px 1px #fffc; mix-blend-mode:screen;
+    animation:touch-wave .72s cubic-bezier(.16,.68,.28,1) both;
+  }
+  .touch-wave::before {
+    content:""; position:absolute; inset:16%; border-radius:inherit;
+    border:1.5px solid #fffd; box-shadow:0 0 10px currentColor;
+  }
+  @keyframes touch-wave {
+    0% { transform:scale(.09); opacity:0 }
+    15% { opacity:.82 }
+    65% { opacity:.38 }
+    100% { transform:scale(1.32); opacity:0 }
+  }
+
+  /* Position both the opening and closing animation at the tapped cover. */
+  [data-touch-motion] .detail[data-card-origin] {
+    --detail-closed:translate3d(var(--card-x),var(--card-y),0) scale(var(--card-scale));
+    --card-mask:inset(max(0px,50% - var(--card-half)) 0 round 18px);
+  }
+  @supports (overlay:auto) and (transition-behavior:allow-discrete) {
+    [data-touch-motion] .detail[data-card-origin] {
+      clip-path:var(--card-mask);
+      transition:opacity var(--travel) var(--ease),transform var(--travel) var(--ease),
+        clip-path var(--travel) var(--ease),display var(--travel) allow-discrete,overlay var(--travel) allow-discrete;
+    }
+    [data-touch-motion] .detail[data-card-origin][open] {
+      clip-path:inset(0px 0 round 15px); --travel:420ms;
+    }
+    @starting-style {
+      [data-touch-motion] .detail[data-card-origin][open] {
+        clip-path:var(--card-mask); opacity:0; transform:var(--detail-closed);
+      }
+    }
+  }
+}

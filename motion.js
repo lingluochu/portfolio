@@ -27,6 +27,7 @@ uniform float uProgress;
 uniform float uDirection;
 uniform float uScroll;
 uniform float uAspect;
+uniform vec3 uWave;
 
 float oval(vec2 point, vec2 center, vec2 extent) {
   return 1.0 - smoothstep(0.48, 1.0, length((point - center) / extent));
@@ -104,7 +105,16 @@ vec3 world(sampler2D image, int scene, vec4 crop, vec2 point) {
 
 void main() {
   if (uProgress >= 0.999) {
-    color = vec4(world(uTo, uToWorld, uToCrop, vUv), 1.0);
+    vec2 pos = vUv;
+    // Brief, aspect-correct refraction beneath the expanding rings.
+    if (uWave.z > 0.0 && uWave.z < 1.0) {
+      vec2 delta = pos - uWave.xy;
+      float d = length(delta * vec2(uAspect, 1.0));
+      float x = d - (1.0 - pow(1.0 - uWave.z, 3.0)) * 0.136;
+      float height = sin(x * 138.0) * exp(-1200.0 * x * x);
+      pos += delta / max(d, 0.02) * height * (1.0 - uWave.z) * 0.006;
+    }
+    color = vec4(world(uTo, uToWorld, uToCrop, pos), 1.0);
     return;
   }
 
@@ -212,7 +222,7 @@ void main() {
 
     const uniforms = {};
     for (const name of ['From', 'To', 'FromCrop', 'ToCrop', 'FromWorld', 'ToWorld',
-      'Pointer', 'Time', 'Progress', 'Direction', 'Scroll', 'Aspect']) {
+      'Pointer', 'Time', 'Progress', 'Direction', 'Scroll', 'Aspect', 'Wave']) {
       uniforms[name] = gl.getUniformLocation(program, 'u' + name);
     }
     gl.uniform1i(uniforms.From, 0);
@@ -299,6 +309,11 @@ void main() {
       gl.uniform1f(uniforms.Progress, progress);
       gl.uniform1f(uniforms.Direction, direction);
       gl.uniform1f(uniforms.Scroll, scrollDepth);
+      if (waveStart !== -Infinity) {
+        const age = (performance.now() - waveStart) / 720;
+        gl.uniform3f(uniforms.Wave, wavePoint[0], wavePoint[1], Math.min(age, 1));
+        if (age >= 1) waveStart = -Infinity;
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return true;
     };
@@ -344,7 +359,7 @@ void main() {
     previousFrame = now;
     const step = Math.min(0.065, delta / 1000);
     seconds += step;
-    const spring = 1 - Math.exp(-step * 4.8);
+    const spring = 1 - Math.exp(-step * (gesture?.drag ? 18 : 4.8));
     camera[0] += (goal[0] - camera[0]) * spring;
     camera[1] += (goal[1] - camera[1]) * spring;
 
@@ -361,6 +376,8 @@ void main() {
   function reconcile() {
     const playing = canMove();
     if (!active || document.hidden || dialog.open) resetPointer();
+    if (!playing) stopTouch();
+    queueCovers();
     updatePreview(playing);
     hero.toggleAttribute('data-motion-in-view', playing);
     if (!playing || contextLost) {
@@ -397,6 +414,7 @@ void main() {
     root.dataset.motion = active ? 'active' : 'paused';
     label.textContent = active ? '暂停动效' : '播放动效';
     toggle.title = label.textContent;
+    watchCovers();
     if (!active) {
       shift = null;
       camera.fill(0);
@@ -440,7 +458,7 @@ void main() {
       return;
     }
 
-    const direction = index > previous ? 1 : -1;
+    const direction = sceneDirection(index, previous);
     if (painter) {
       const from = shift && seconds - shift.start < transitionDuration * 0.48 ? shift.from : previous;
       shift = { from, direction, start: seconds };
@@ -453,7 +471,7 @@ void main() {
         { opacity: 0, translate: -start + '% 0' },
       ], 880);
     }
-    rise(teaser, 8, 440);
+    if (!handheld.matches) rise(teaser, 8, 440);
   });
 
   // New cards are created when the visitor filters or expands the portfolio.
@@ -517,7 +535,7 @@ void main() {
   }
 
   document.addEventListener('pointermove', event => {
-    if (!active || dialog.open || event.pointerType !== 'mouse') return;
+    if (!active || dialog.open || event.pointerType !== 'mouse' || (phoneDemo && handheld.matches)) return;
     const card = event.target.closest(surface);
     const onHero = hero.contains(event.target);
     if (!card && !onHero) return;
@@ -539,6 +557,216 @@ void main() {
     if (event.pointerType === 'touch') resetPointer();
   }, { passive: true });
   window.addEventListener('blur', resetPointer);
+
+  // A horizontal drag changes the existing selection. Native scrolling, pinch and taps stay native.
+  const handheld = matchMedia('(max-width: 740px), (pointer: coarse)');
+  const tabs = [...hero.querySelectorAll('#scene-tabs button')];
+  const phoneDemo = location.protocol === 'file:' && new URLSearchParams(location.search).has('touch-preview');
+  const mobileMotion = () => active && handheld.matches && (!preference.matches || phoneDemo);
+  const clamp = (n, max) => Math.max(-max, Math.min(n, max));
+  const selectedTab = () => tabs.findIndex(tab => tab.getAttribute('aria-pressed') === 'true');
+  let gesture = null;
+  let blockTapUntil = 0;
+  let lastTab = selectedTab();
+  let wave = null;
+  let waveStart = -Infinity;
+  const wavePoint = [0, 0];
+  if (phoneDemo) root.setAttribute('data-touch-preview', '');
+
+  function ripple(x, y) {
+    const box = hero.getBoundingClientRect();
+    wavePoint[0] = (x - box.left) / box.width;
+    wavePoint[1] = (y - box.top) / box.height;
+    waveStart = performance.now();
+    wave?.remove();
+    const ring = document.createElement('i');
+    ring.className = 'touch-wave';
+    ring.style.left = (x - box.left) + 'px';
+    ring.style.top = (y - box.top) + 'px';
+    ring.addEventListener('animationend', e => {
+      if (!e.pseudoElement) ring.remove();
+    }, {once:true});
+    backdrop.append(ring);
+    wave = ring;
+  }
+
+  function endGesture() {
+    if (!gesture) return;
+    gesture.card?.removeAttribute('data-pressed');
+    if (gesture.onHero) {
+      hero.removeAttribute('data-dragging');
+      teaser.style.removeProperty('--drag');
+      resetPointer();
+    }
+    gesture = null;
+  }
+
+  function stopTouch() {
+    endGesture();
+    wave?.remove();
+    if (waveStart !== -Infinity) waveStart = -1000;
+  }
+
+  function beginTouch(e) {
+    if (!e.isPrimary) { endGesture(); return; }
+    if (!handheld.matches || e.button !== 0 || dialog.open || (e.pointerType === 'mouse' && !phoneDemo)) return;
+    blockTapUntil = 0;
+    const card = e.target.closest(surface);
+    const onHero = hero.contains(e.target);
+    if (!onHero && !card) return;
+    if (onHero && (e.target.closest('button, a:not(.teaser)') ||
+        e.clientX < 22 || e.clientX > innerWidth - 22)) return;
+    if (phoneDemo && onHero && e.pointerType === 'mouse') e.preventDefault();
+    gesture = { id:e.pointerId, x:e.clientX, y:e.clientY, card, onHero, drag:false };
+    if (mobileMotion() && card) card.setAttribute('data-pressed','');
+  }
+
+  function moveTouch(e) {
+    const g = gesture;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.drag) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
+      g.card?.removeAttribute('data-pressed');
+      if (!g.onHero || Math.abs(dx) < Math.abs(dy) * 1.35) { endGesture(); return; }
+      g.drag = true;
+      if (mobileMotion()) hero.setAttribute('data-dragging', '');
+    }
+    if (!mobileMotion()) return;
+    // Move the foreground farther than the sky, then let both spring back.
+    const pan = clamp(dx / innerWidth * 3.4, 1);
+    goal[0] = -pan * 1.35;
+    goal[1] = -clamp(dy / innerHeight * 3, .45);
+    if (hero.dataset.artEngine === 'css') {
+      backdrop.style.setProperty('--pan-x', (pan * 2.2).toFixed(2) + '%');
+      backdrop.style.setProperty('--pan-y', (-goal[1] * 2).toFixed(2) + '%');
+    }
+    teaser.style.setProperty('--drag', (pan * 18).toFixed(1) + 'px');
+  }
+
+  function finishTouch(e) {
+    const g = gesture;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    endGesture();
+    if (!g.onHero || dialog.open) return;
+    if (g.drag) {
+      // Some webviews synthesize a click even when the finger slid across the play button.
+      if (g.card === teaser) blockTapUntil = performance.now() + 450;
+      if (Math.abs(dx) >= Math.min(74, Math.max(42, innerWidth * .135)) &&
+          Math.abs(dx) > Math.abs(dy) * 1.2 && tabs.length) {
+        tabs[(selectedTab() + (dx < 0 ? 1 : -1) + tabs.length) % tabs.length].click();
+      }
+    } else if (!g.card && Math.hypot(dx,dy) < 9 && mobileMotion() && canMove()) {
+      ripple(e.clientX,e.clientY);
+    }
+  }
+
+  document.addEventListener('pointerdown', beginTouch, { passive:!phoneDemo });
+  document.addEventListener('pointermove', moveTouch, { passive:true });
+  document.addEventListener('pointerup', finishTouch, { passive:true });
+  document.addEventListener('pointercancel', endGesture);
+  window.addEventListener('blur', stopTouch);
+  window.addEventListener('resize', endGesture);
+  teaser.addEventListener('click', e => {
+    if (e.detail && performance.now() < blockTapUntil) e.preventDefault();
+  }, true);
+
+  function sceneDirection(next, before) {
+    const step = next - before;
+    if (handheld.matches && tabs.length > 2 && Math.abs(step) === tabs.length - 1) return -Math.sign(step);
+    return step > 0 ? 1 : -1;
+  }
+  hero.addEventListener('portfolio:preview', () => {
+    const index = selectedTab();
+    const direction = sceneDirection(index, lastTab);
+    lastTab = index;
+    if (!mobileMotion() || !canMove()) return;
+    for (const part of teaser.querySelectorAll('.teaser-info, .teaser-picture')) {
+      play(part, [{opacity:.28,translate:direction * 16 + 'px 0'}, {opacity:1,translate:'0 0'}], 340);
+    }
+  });
+
+  // Capture the visible part of the cover before the native modal takes focus.
+  document.addEventListener('click', e => {
+    if (dialog.open || !e.target.closest('a[data-detail-link]')) return;
+    const source = e.target.closest(surface);
+    dialog.removeAttribute('data-card-origin');
+    if (!source || !mobileMotion() || e.defaultPrevented) return;
+    const rect = (source.querySelector('.card-art') || source).getBoundingClientRect();
+    const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
+    if (bottom <= top) return;
+    const scale = Math.max(.58, Math.min(.92, rect.width / Math.min(1008,innerWidth - 16)));
+    dialog.style.setProperty('--card-x', (rect.left + rect.width/2 - innerWidth/2) + 'px');
+    dialog.style.setProperty('--card-y', ((top + bottom - innerHeight)/2) + 'px');
+    dialog.style.setProperty('--card-scale', scale.toFixed(3));
+    dialog.style.setProperty('--card-half', ((bottom - top) / (2 * scale)).toFixed(1) + 'px');
+    dialog.setAttribute('data-card-origin','');
+  }, true);
+
+  // Older webviews remove a closed dialog immediately. Finish the return first.
+  if (!CSS.supports('overlay:auto') || !CSS.supports('transition-behavior:allow-discrete')) {
+    let returning;
+    const returnToCover = e => {
+      if (!mobileMotion() || !dialog.hasAttribute('data-card-origin') || !dialog.animate) return;
+      e.preventDefault();
+      if (returning) return;
+      const style = getComputedStyle(dialog);
+      returning = dialog.animate([
+        {transform:'none',opacity:1},
+        {transform:style.getPropertyValue('--detail-closed').trim(),opacity:0}
+      ], {duration:220,easing:'cubic-bezier(.45,.02,.76,.55)'});
+      returning.onfinish = () => dialog.close();
+    };
+    dialog.addEventListener('submit',returnToCover);
+    dialog.addEventListener('cancel',returnToCover);
+    dialog.addEventListener('close',() => {
+      returning?.cancel();
+      returning = null;
+    });
+  }
+
+  // Track only onscreen covers. Paired works need their full, uncropped frames.
+  const covers = new Set();
+  let scrollFrame = 0;
+  function moveCovers() {
+    scrollFrame = 0;
+    if (!mobileMotion() || dialog.open || document.hidden) return;
+    const offsets = [];
+    for (const img of covers) {
+      if (!img.isConnected) { covers.delete(img); continue; }
+      const box = img.parentElement.getBoundingClientRect();
+      const factor = (innerHeight - 2 * box.top - box.height) / (innerHeight + box.height);
+      offsets.push([img, clamp(factor,1) * 3.7]);
+    }
+    for (const [img,offset] of offsets) img.style.setProperty('--cover-y', offset.toFixed(2) + '%');
+  }
+  function queueCovers() {
+    if (covers.size && !scrollFrame && mobileMotion() && !dialog.open && !document.hidden)
+      scrollFrame = requestAnimationFrame(moveCovers);
+  }
+  const coverObserver = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting && target.isConnected) covers.add(target);
+      else covers.delete(target);
+    }
+    queueCovers();
+  }, {rootMargin:'80px 0px'});
+  function watchCovers() {
+    root.toggleAttribute('data-touch-motion', mobileMotion());
+    if (!coverObserver) return;
+    coverObserver.disconnect();
+    covers.clear();
+    if (mobileMotion()) {
+      document.querySelectorAll('.project-card .card-art:not(.paired-art) > img').forEach(img => coverObserver.observe(img));
+    }
+  }
+  for (const name of ['portfolio:featured','portfolio:archive']) document.addEventListener(name, watchCovers, true);
+  for (const media of [handheld, preference]) media.addEventListener?.('change', () => {
+    stopTouch();
+    watchCovers();
+  });
+  window.addEventListener('resize', queueCovers);
 
   const film = document.querySelector('#hero-film');
   film.addEventListener('playing', () => {
@@ -633,6 +861,7 @@ void main() {
   }
   window.addEventListener('scroll', () => {
     scrollDepth = Math.max(0, Math.min(1, scrollY / innerHeight));
+    queueCovers();
   }, {passive:true});
   hero.dataset.artEngine = 'css';
   toggle.hidden = false;
