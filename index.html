@@ -11,12 +11,60 @@
   <meta property="og:description" content="黄正豪，沈阳理工大学虚拟现实技术专业 2027 届。查看 Unity 交互、VR 仿真与三维美术作品，了解我的项目分工、实践经历与获奖情况。">
   <meta property="og:image" content="https://lingluochu.github.io/portfolio/img/tea-gallery.webp">
   <title>黄正豪 · Unity 开发、VR 仿真与三维美术作品集</title>
-  <link rel="preload" as="image" href="assets/tideward.webp" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=20261214-projects">
+  <script>
+    // Choose one source before the browser starts requesting large artwork.
+    window.portfolioMedia = (() => {
+      const mobile = matchMedia('(max-width: 740px), (pointer: coarse)').matches;
+      const network = navigator.connection;
+      const lite = mobile || network?.saveData || /^(slow-)?2g$/.test(network?.effectiveType);
+      const scenes = {"tideward":"assets/lite-b7b12cf398e7.webp","cloudline":"assets/lite-dfebf0bb87fa.webp","ember":"assets/lite-682e38f5ed8e.webp"};
+      const posters = {"img/u-5a651aa52f83606cc11ce329.webp":"assets/lite-86ad2e8bcd03.webp","img/u-053dac7d40a9964fa7d4b870.webp":"assets/lite-7e6adbce9d94.webp","img/spatial-cover.webp":"assets/lite-348318feb32f.webp","img/robot-cover.webp":"assets/lite-8b0c8f65a2d7.webp","img/tea-gallery.webp":"assets/lite-9be5cc22a61b.webp","img/guduojin-showcase.webp":"assets/lite-b453abf99a3e.webp"};
+      const sceneURL = (name, file) => lite && file === 'assets/' + name + '.webp' ? scenes[name] : file;
+      const first = sceneURL('tideward', 'assets/tideward.webp');
+      document.documentElement.style.setProperty('--contact-art', 'url("' + first + '")');
+      const hint = document.createElement('link');
+      hint.rel = 'preload';
+      hint.as = 'image';
+      hint.fetchPriority = 'high';
+      hint.href = first;
+      document.head.append(hint);
+
+      function load(img, url, original) {
+        if (img.getAttribute('src') === url) return;
+        img.removeAttribute('data-ready');
+        img.onload = () => img.setAttribute('data-ready', '');
+        img.onerror = () => {
+          img.onerror = null;
+          if (url !== original) img.src = original;
+        };
+        img.src = url;
+      }
+      function scene(img) {
+        const file = img.dataset.src;
+        load(img, sceneURL(img.dataset.art, file), file);
+      }
+      function poster(img, file) {
+        if (img.dataset.src === file && img.hasAttribute('src')) return;
+        img.parentElement.toggleAttribute('data-placeholder', file === 'img/u-5a651aa52f83606cc11ce329.webp');
+        img.dataset.src = file;
+        load(img, (lite && posters[file]) || file, file);
+      }
+      return { lite, scene, poster, load };
+    })();
+  </script>
+  <style>
+    .hero-image.is-visible:not([data-ready]), #hero-poster:not([data-ready]) { opacity:0 }
+    .hero-art { background: center / cover no-repeat }
+    .teaser-picture[data-placeholder] {
+      background: #0a251f center / cover url("data:image/webp;base64,UklGRmIFAABXRUJQVlA4IFYFAABwFwCdASpsADwAPt1YpUyopSOiMlUOqRAbiWRok1ZXTimwPtYxmjjYX4E0SF64VoTo0Pyo6hCuzt0IrxATXLIqdRHk2OJDNPcBn6NmA31XIF2fXuaPQjx5kUZMXN0Tt6ClQGUzhaO+O+0uRrCYH0t+F9wXjcjGARbE0RUHYBz6SvZAcYGH9Y0bSAJRQoq61UrN4iZw0VKAzxb4W+A8p5eFM1ikIk97eGvvCNyOOp9abCHTI3q0JxFmScwCU+/Vt4dmjpAAAP72dGjQ1AEDnEv1FDwIHQteoN7iD/jcw1Xm+kzmav/+jLxHc6XqbhEtv26Z1xhSKJ5NBL80o5vzMuT1SOAZO/CRciMISFnviXm5pqUZ4YzEg8qmIclaX9wErYVUX20yYqYQyzsvoklC7RCLB/qRyAWRlzb8/1oqbDzw9qpoepaj+UQVeOIrRJjb0V45KLamo1ZySPQE+mhG7ahbJOPb5RYFVz6HUmsGXxC4OEMxmKjotafntjDXAMtz1pOQ6APDj2O64ttEIXxksg2k42U5Nj3BtsZwipnAuU42rs7PMo7B5u5Z+riJST+lLhH2c63geJ+FEvUcM5fKLqLaNfLRo1JTVTjxPx6FMuAMEg/FBnepdYj0gwhPl015vAD4daEq7pIdMAvJVnNed33nq5fwelZ78OkUIqEj1t+PKucm2UAZRd03v0kvrwREOq0julCy8uvn8IpM0Z5TeJMsfD7258dFetN7wzS2bCMMtHRse8TvkOwv/5FhqPOtvbhnggYyqDtYdF8IC5k7XSWuFDF21JFPynRFnJ8GyAWgZbvcGFVynLcTVTXDZbUaDHP76OF599lG5iT8n9fslw1t7ZPBLnMr/ZYD1OULjoJZ12LvJA2usGSWdP1jGppFkNtkS1h10iszoW2oLegJLwg17YpV0JGg5UwrbWutjai5u4N0SQIjJ+CFv9+LBTf+SaEZht4WpYHk9N++EJlxXwE+Y1Tn3QSh2OmHojCftk17NFs2zujppaVhYy4i3/NddjxWJKyiMVvTOprd7Xs3aWQrS9gLRZ2L6ZWQ8yZrErqAugXx6NjNxqMyU5D1bDuTo+GBDLXJ+gsFeSIATvokAi/qt0EsC8XhZxLYosmssqeX0hl1mIjk5UUR9WIfUckuY4gW2gKYicgbY00FRlqrSBmwoyBJwZ99cJiLH209yk1+yXINa4NeZ4jiCpktvzHy9xS+9t8cMLSJ4OqamDcgqmNZtRufgOIpre/skA9nu/BkiQSIzlyJ3DaM4B4ABqJe6LgtIFVEmn5iLBesT6QfzgnHBsk7XmEv1pemgCQS7ebqfXxsbgGZo7dLbH+VJ2fSOLXqlYL5srIKC7MjxM52l44r49RvrTqlMvo0qCFMkrl7buhyVGPPqpLZhU5zAJhgLH0HHN2/Ha2EUyer7kvUSY7yQtgxM8UVsxeTf56mUMUAE7lCvo3rMOu0NOzJ2B+BjhFHdtqrr+iW9p9XPzWaWLmGMTqzK5rmMoW/cmYvL4JgrsYjikCYYYLWTM89fltY25Zdr5Dgx/5nhHYhGFyzeSQrJZNARpSsf+j32HwL+xMHxuLfVPR1P+ap3v6y5ABnpyHdIxAScYtZ9m+Govpta6JoSwbmp0A5QaOscZjpNbFHNsDoOUma/BLNAZAatyYjhf2aC+kiJNjj/agNpmCaSL+SjKFec8w04dyklZKX1uB09rMTYtMjer0f9NCrbEX2Ax6JRj3XaFeQm0RERwRgdif8gROB7ZTk+T6p8BytEoM4z+2v7/lbjC4y9ptm8T4soZQfWLCtmrTeinpoOqUcJlvy9Uo3eAAA");
+    }
+    @media(max-width:740px) { .hero-art { background-position:67% 50% } }
+  </style>
+  <link rel="stylesheet" href="styles.css?v=906df754384d">
   <link rel="stylesheet" href="motion.css?v=c0124b025e81">
   <script defer src="data.js?v=f542921b1a3c"></script>
-  <script defer src="app.js?v=53337df7f7da"></script>
-  <script defer src="motion.js?v=4e325ef808fc"></script>
+  <script defer src="app.js?v=9bb5fcbfe177"></script>
+  <script defer src="motion.js?v=ebb9ee16802a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -50,9 +98,9 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title" data-world="tideward">
       <div class="hero-art" aria-hidden="true">
-        <img class="hero-image is-visible" data-art="tideward" src="assets/tideward.webp" alt="" fetchpriority="high">
-        <img class="hero-image" data-art="cloudline" src="assets/cloudline.webp" alt="" fetchpriority="low">
-        <img class="hero-image" data-art="ember" src="assets/ember.webp" alt="" fetchpriority="low">
+        <img class="hero-image is-visible" data-art="tideward" data-src="assets/tideward.webp" alt="" fetchpriority="high">
+        <img class="hero-image" data-art="cloudline" data-src="assets/cloudline.webp" alt="" fetchpriority="low">
+        <img class="hero-image" data-art="ember" data-src="assets/ember.webp" alt="" fetchpriority="low">
         <canvas class="hero-effects" id="hero-effects"></canvas>
         <div class="hero-atmosphere"></div><div class="scene-flash"></div>
       </div>
@@ -76,7 +124,7 @@
             <button id="motion-toggle" type="button" hidden><span class="motion-icon" aria-hidden="true"></span><span id="motion-label" class="sr-only">暂停动效</span></button>
           </div>
           <a class="teaser" href="#project-jinggangshan" id="scene-link" data-detail-link data-demo>
-            <span class="teaser-picture"><img src="img/u-5a651aa52f83606cc11ce329.webp" alt="" id="hero-poster">
+            <span class="teaser-picture"><img fetchpriority="high" data-src="img/u-5a651aa52f83606cc11ce329.webp" alt="" id="hero-poster">
               <video id="hero-film" data-src="video/u-065895d8a57195992c7b2a3b.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
             </span>
             <span class="teaser-info" aria-live="polite"><small id="teaser-meta">项目实录</small><strong id="teaser-title">《八角楼前薯香暖》</strong><span id="teaser-note">井冈山 · VR 场景复现</span></span>
@@ -84,6 +132,18 @@
           </a>
         </div>
       </div>
+      <script>
+        (() => {
+          const layers = document.querySelector('.hero-art');
+          const first = layers.querySelector('.hero-image');
+          const poster = document.getElementById('hero-poster');
+          if (first.dataset.src === 'assets/' + first.dataset.art + '.webp') {
+            layers.style.backgroundImage = 'url("data:image/webp;base64,UklGRsgFAABXRUJQVlA4ILwFAABQIgCdASqQAFIAPwVwqU8rpqyiMlUr0ZAgiUfXhATdozLvNseigqhuSTATWLzYeFFkmwTdwUfOd2V+2YuQ9M1zZtUF20IdnOYtNVxkqFj1MNtI/7tyL3i3e0x2PvpKTTaqGR1NCW6Nmi6k0m39kOkNAFwOFADFYnznswWzyN7d4N7b9UCFr1TBMMQt4RH5wUx1WVhJsMAoSwM3KtsLzC0Avfh35Kya9Dp9St/fZJj4GXB9hTa0NrIwekB0aU4P8GzOAap9raOgYCql1fsTXjq6DK/nsA+VbPcqO34i2e+AI+TRKGuhz71lv11+PjvdEB31fnSX9jT9R+eDNLsNt1qjKUIcNH8zMrJZTzvsgrxijRsNi8KaevL3NoAAAP7xaAo8Ef0zN3uw5sZNYH3PhZsBQrZvQ/VQLULFxycsd72av2rd+vPa4sOwM7PirzwnUTUlr3xowMZ1Er3CQum8OInPZkN+RDvMs1k+OwLIju9AAaLayyycZgWTeO9yTEmWjPyyQHgCFBS/54ytmFnQHRnGeVAfuvTVcF5NNnPcwfbX2ZOYJIA8y1Fu/TlliUnIUsx68EZsn1WToT/rnHjLX+bcZpyM+cMJ3gK0rRAzwnvvEX34i2NWNYBiILkrlHTLFWo/iHgiDSLfnQ2Ok7mmWxk7LctYYPw9oY/TCwarNB0qtVomodjlvo3JTj12KVBHjJSJbx7VYmoR8CIpoavlVh2Vl3ggWZVRb4UG4XMwqo/corMjUCJF14r2/0aZvRGAttEKG8eJaR77ayCF2/dwv8UHdVOImu5NnVdbVg7DNUCBZ0JTKGa4OGNfwfTpyUm6OVz7Lgm/w53htpE9P2md6sWX/Ue5qGB4MUv+4al0Oef047uzcWCgFRXrpAqAjZKNZXuM/wk/se6DBPrrYweVgc8IOe2zT2BEVTYF/pvfQwKAh0R8QQJV0Jab84nSTdgVVAw0bQJSHQdsa3R0pRrew8cjzHfmu/IF45tvGfGvJyHM13+XGWTnh+a8/BfUhHnOafIeod/FpHrnQvRuFuN0Fbo5669SJrXtLCOFIgmDPSZKmjmdqfWYeGdvCEI+GlEFYT+/Aa7Bquz4Z5IVb50m0qRaMDlXUuyH//QNFtk3TZKU0n0sN7haOw81Tu2z7J9UjatUwSDX2S586yUgFdJ9wTlgRwLy+1zsLsGezbLVv2ji+pIM5nBz0UDZRVx+pZaLI1URmoASx/t5TWCdKw4fzlHH58PyfFv6z1jnIVailjjQykTu/fenG9b9lSDUfEU92yieEa/aYm0l5Kg81Lc6iBFrbyn0+x9tAc/8w0l1VdPyK5EFIftQgcjE++Cf8ARRuYn8Vxa0FstbIVvctrj0iYOgtlTZnAm/Hud7Aki/+cLrn84Ltsilz/bWlxOecEfqEP9wZdJDfQ9MxA1pBvg2V02X6iarqjCDVn2C/XAKKEa/0TMahqyScXiAS/4G5d6N4Tvz2Ugn+ubuYU/TDzJxwiC8QFo3bJdmuxww5Gf/z9Wo+IHwBSUr5ezAyfj4d4A3Puf8J2f8IiHbwHyFA1L7u+3wT74uywar5beUF1U/DgBRc+QLMtVv/jOoNsjq16naEZFjbWASyFSubdyTC7G6RBgMeE1g/9aY0IDr6ViOcM0l4jxQkAFhkXn98HSnZ+0ldtYk66YdMD8GqujmSgWi8dy8fO6SJw7xxOgpQH+crM3mBzUB6C+38RNt8AL8MKXQA4bXg35Hj9lZo5ZfR48DYA+WTlx3pWSs1eUjRdbtU6Bf1bfiIS9iXYBkl/OfiWp3WQiuJ9cFSrkOgUhrPv6T8Sa/1o8L4m/3wqj07Gci6x61GpM3S+hHUtYEccY07qdAcDMEaL4SA2LwSHlRoDWvzClADNpaHbS0XphJMoqG/F1Ji6kyFSZbaJP+mOoVQmxtNoIq7JXZ6fIsFo7fNnZZXfp0EACsTc9VINY7gAAA")';
+          }
+          window.portfolioMedia.scene(first);
+          window.portfolioMedia.poster(poster, poster.dataset.src);
+        })();
+      </script>
     </section>
 
     <section class="section wrap" id="work" aria-labelledby="work-title">

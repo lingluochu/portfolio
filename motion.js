@@ -136,6 +136,7 @@ void main() {
   const dialog = document.querySelector('#detail');
   const teaser = document.querySelector('#scene-link');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const lite = window.portfolioMedia.lite;
   const compact = matchMedia('(max-width: 740px)');
   const ease = 'cubic-bezier(.22,.75,.23,1)';
   const animations = new Map();
@@ -174,7 +175,8 @@ void main() {
     // Origin rules for file URLs differ across browsers. Package the same art
     // as data URLs for WebGL when the site is opened directly from disk.
     if (location.protocol !== 'file:') {
-      await Promise.all(art.map(image => image.decode()));
+      // Wait only for the current scene. Other textures arrive on demand.
+      await art[selected].decode();
       return art;
     }
     const script = document.createElement('script');
@@ -215,7 +217,8 @@ void main() {
     }
     gl.uniform1i(uniforms.From, 0);
     gl.uniform1i(uniforms.To, 1);
-    const textures = images.map(image => {
+    const textures = [];
+    function upload(image) {
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -223,14 +226,36 @@ void main() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      if (gl.getError() !== gl.NO_ERROR) {
+        gl.deleteTexture(texture);
+        return null;
+      }
       return texture;
-    });
-    if (gl.getError() !== gl.NO_ERROR) throw new Error('The hero textures could not be uploaded.');
+    }
 
     let width = 0;
     let height = 0;
     let density = 0;
-    let crops;
+    const crops = [];
+    function ensureTexture(i) {
+      if (textures[i]) return true;
+      const image = images[i];
+      if (!image.complete || !image.naturalWidth) return false;
+      textures[i] = upload(image);
+      return !!textures[i];
+    }
+
+    function crop(i) {
+      if (!crops[i]) {
+        const { naturalWidth, naturalHeight } = images[i];
+        const cover = Math.max(width / naturalWidth, height / naturalHeight);
+        const x = width / (naturalWidth * cover);
+        const y = height / (naturalHeight * cover);
+        crops[i] = [(1 - x) * (compact.matches ? 0.67 : 0.6),
+          (1 - y) * (compact.matches ? 0.5 : 0.49), x, y];
+      }
+      return crops[i];
+    }
 
     function resize() {
       const w = canvas.clientWidth;
@@ -246,24 +271,27 @@ void main() {
       canvas.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform1f(uniforms.Aspect, width / height);
-      crops = images.map(({ naturalWidth, naturalHeight }) => {
-        const cover = Math.max(w / naturalWidth, h / naturalHeight);
-        const x = w / (naturalWidth * cover);
-        const y = h / (naturalHeight * cover);
-        return [(1 - x) * (compact.matches ? 0.67 : 0.6),
-          (1 - y) * (compact.matches ? 0.5 : 0.49), x, y];
-      });
+      crops.length = 0;
       return true;
     }
 
     return (from, to, progress, direction) => {
       if (!resize()) return false;
+      if (!ensureTexture(to)) {
+        // Keep CSS motion if this device cannot upload a texture.
+        failed = true;
+        painter = undefined;
+        hero.dataset.artEngine = 'css';
+        canvas.removeAttribute('data-rendering');
+        return false;
+      }
+      if (!ensureTexture(from)) from = to;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, textures[from]);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, textures[to]);
-      gl.uniform4fv(uniforms.FromCrop, crops[from]);
-      gl.uniform4fv(uniforms.ToCrop, crops[to]);
+      gl.uniform4fv(uniforms.FromCrop, crop(from));
+      gl.uniform4fv(uniforms.ToCrop, crop(to));
       gl.uniform1i(uniforms.FromWorld, from);
       gl.uniform1i(uniforms.ToWorld, to);
       gl.uniform2fv(uniforms.Pointer, camera);
@@ -519,7 +547,8 @@ void main() {
   film.addEventListener('error', () => film.classList.remove('ready'));
 
   function updatePreview(playing) {
-    if (!playing || !film.dataset.src || navigator.connection?.saveData) {
+    // In mobile browsers, tapping the card opens the original video in the gallery.
+    if (lite || compact.matches || !playing || !film.dataset.src || navigator.connection?.saveData) {
       film.pause();
       return;
     }
@@ -609,5 +638,5 @@ void main() {
   toggle.hidden = false;
   syncMotion();
   observeSections();
-  if (scrollY < 60 && !dialog.open) copy.forEach((element,i) => rise(element, 13, 610, i * 65));
+  if (performance.now() < 1200 && scrollY < 60 && !dialog.open) copy.forEach((element,i) => rise(element, 13, 610, i * 65));
 })();

@@ -24,12 +24,62 @@
     return link;
   }
 
-  function image(src, alt = '', className = '') {
-    const img = element('img', className);
-    img.src = src;
+  const media = window.portfolioMedia;
+  const thumbnails = {
+    "img/u-053dac7d40a9964fa7d4b870.webp": "assets/lite-4b258feaffe5.webp",
+    "img/u-5a651aa52f83606cc11ce329.webp": "assets/lite-645e5bb7c203.webp",
+    "img/glucose-cover.webp": "assets/lite-f76f79b524a7.webp",
+    "img/shenyang-platform.webp": "assets/lite-95dd509c74af.webp",
+    "img/junhuo-12.jpg": "assets/lite-f78ce7211250.webp",
+    "img/tea-gallery.webp": "assets/lite-737eec4488ca.webp",
+    "img/pbr-deng.jpg": "assets/lite-c7f174758610.webp",
+    "img/postprocess-ref.jpg": "assets/lite-e9383f07c902.webp",
+    "img/character-rigging.jpg": "assets/lite-ae4e91bc50f2.webp",
+    "img/pbr-dao.jpg": "assets/lite-0fb3940f05fc.webp",
+    "img/render-shoe.jpg": "assets/lite-501bd0fe2eda.webp",
+    "img/vid-zhanshu.jpg": "assets/lite-df816dfdb0af.webp",
+    "img/vid-tigan.jpg": "assets/lite-76252a0293a5.webp",
+    "img/vid-caigu.jpg": "assets/lite-3717c00d1dbc.webp",
+    "img/cg-kframe.jpg": "assets/lite-05ff8f7ba174.webp",
+    "img/ai-workflow.jpg": "assets/lite-b3a68f5590a4.webp",
+    "img/ai-poster1.jpg": "assets/lite-7cacc00b6ee2.webp",
+    "img/chenqianyu.jpg": "assets/lite-2eef8c51b972.webp",
+    "img/mr-arm1.jpg": "assets/lite-87c0c4a7c0cd.webp",
+    "img/ai-poster2.jpg": "assets/lite-989d349b0f44.webp"
+  };
+
+  // Only list thumbnails are downscaled. Galleries keep the uploaded originals.
+  function loadThumbnail(img) {
+    const src = img.dataset.thumb;
+    delete img.dataset.thumb;
+    media.load(img, (media.lite && thumbnails[src]) || src, src);
+  }
+  const nearView = media.lite && 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          nearView.unobserve(entry.target);
+          if (entry.target.isConnected && entry.target.dataset.thumb) loadThumbnail(entry.target);
+        }
+      }, { rootMargin:'140px 0px' })
+    : null;
+
+  function image(src, alt = '', full = false) {
+    const img = element('img');
     img.alt = alt;
     img.decoding = 'async';
-    img.loading = 'lazy';
+    if (full) {
+      img.src = src;
+    } else {
+      img.dataset.thumb = src;
+      img.fetchPriority = 'low';
+      if (nearView) {
+        nearView.observe(img);
+      } else {
+        img.loading = 'lazy';
+        loadThumbnail(img);
+      }
+    }
     return img;
   }
 
@@ -84,7 +134,7 @@
       film.load();
       film.dataset.src = src;
     }
-    poster.src = item.cover;
+    media.poster(poster, item.cover);
     teaser.hash = 'project-' + item.id;
     teaser.toggleAttribute('data-demo', !!video);
     teaser.setAttribute('aria-label', (video ? '播放演示，' : '查看项目，') + item.title);
@@ -94,15 +144,25 @@
     $('#teaser-note').textContent = note;
     hero.dispatchEvent(new Event('portfolio:preview'));
   }
+  function revealScene(index) {
+    const picture = pictures[index];
+    if (current !== index || !picture.complete || !picture.naturalWidth) return;
+    const previous = pictures.findIndex(img => img.classList.contains('is-visible'));
+    if (index === previous) return;
+    hero.dataset.world = picture.dataset.art;
+    pictures.forEach((img, i) => img.classList.toggle('is-visible', i === index));
+    hero.dispatchEvent(new CustomEvent('refract:world', {detail:{ index, previous }}));
+  }
+  pictures.forEach((img, i) => img.addEventListener('load', () => revealScene(i)));
+
   function changeScene(index) {
     if (current === index) return;
-    const previous = current;
     current = index;
-    hero.dataset.world = pictures[index].dataset.art;
-    pictures.forEach((picture, i) => picture.classList.toggle('is-visible', i === index));
     backgrounds.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     showPreview();
-    hero.dispatchEvent(new CustomEvent('refract:world', {detail:{ index, previous }}));
+    // Keep the last complete scene visible through slow loads and quick tab changes.
+    media.scene(pictures[index]);
+    revealScene(index);
   }
   backgrounds.forEach((button, i) => {
     button.addEventListener('click', () => changeScene(i));
@@ -204,6 +264,10 @@
     const results = order.filter(p => matches(p, group));
     const count = results.length;
     const showAll = group === 1;
+    if (nearView) {
+      const scope = keepFirst ? archiveGrid : $('#work');
+      for (const img of scope.querySelectorAll('[data-thumb]')) nearView.unobserve(img);
+    }
     if (!keepFirst) featuredGrid.replaceChildren(...results.slice(0, perPage).map(p => card(p, true)));
     archiveGrid.replaceChildren(...results.slice(perPage).map(p => card(p)));
     filterButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === group)));
@@ -470,7 +534,7 @@
         art.setAttribute('aria-label', item.cap);
         art.src = item.src;
       } else {
-        art = image(item.src, item.cap);
+        art = image(item.src, item.cap, true);
         art.loading = 'eager';
       }
       screen.replaceChildren(art, caption);
