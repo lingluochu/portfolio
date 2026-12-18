@@ -566,6 +566,7 @@ void main() {
   const clamp = (n, max) => Math.max(-max, Math.min(n, max));
   const selectedTab = () => tabs.findIndex(tab => tab.getAttribute('aria-pressed') === 'true');
   let gesture = null;
+  let lastScroll = -Infinity;
   let blockTapUntil = 0;
   let lastTab = selectedTab();
   let wave = null;
@@ -590,9 +591,16 @@ void main() {
     wave = ring;
   }
 
+  function releasePress(g) {
+    if (!g.pressTimer) return;
+    clearTimeout(g.pressTimer);
+    g.pressTimer = 0;
+    g.card.removeAttribute('data-pressed');
+  }
+
   function endGesture() {
     if (!gesture) return;
-    gesture.card?.removeAttribute('data-pressed');
+    releasePress(gesture);
     if (gesture.onHero) {
       hero.removeAttribute('data-dragging');
       teaser.style.removeProperty('--drag');
@@ -618,7 +626,14 @@ void main() {
         e.clientX < 22 || e.clientX > innerWidth - 22)) return;
     if (phoneDemo && onHero && e.pointerType === 'mouse') e.preventDefault();
     gesture = { id:e.pointerId, x:e.clientX, y:e.clientY, card, onHero, drag:false };
-    if (mobileMotion() && card) card.setAttribute('data-pressed','');
+    // Wait for a stationary hold. Taps and native scrolling never wait on this timer.
+    if (card && mobileMotion() && performance.now() - lastScroll > 120) {
+      const g = gesture;
+      g.pressTimer = setTimeout(() => {
+        if (gesture === g && card.isConnected && mobileMotion() && !dialog.open)
+          card.setAttribute('data-pressed','');
+      }, 200);
+    }
   }
 
   function moveTouch(e) {
@@ -626,8 +641,9 @@ void main() {
     if (!g || g.id !== e.pointerId) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (!g.drag) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
-      g.card?.removeAttribute('data-pressed');
+      const distance = Math.max(Math.abs(dx), Math.abs(dy));
+      if (distance >= 5) releasePress(g);
+      if (distance < 9) return;
       if (!g.onHero || Math.abs(dx) < Math.abs(dy) * 1.35) { endGesture(); return; }
       g.drag = true;
       if (mobileMotion()) hero.setAttribute('data-dragging', '');
@@ -860,6 +876,8 @@ void main() {
     }, true);
   }
   window.addEventListener('scroll', () => {
+    lastScroll = performance.now();
+    if (gesture) releasePress(gesture);
     scrollDepth = Math.max(0, Math.min(1, scrollY / innerHeight));
     queueCovers();
   }, {passive:true});
